@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MOTUS_KIOSK Raspberry Pi OS Trixie installer — v023 pre-release
+# MOTUS_KIOSK Raspberry Pi OS Trixie installer — v025 development
 # Run from the admin-owned Git checkout, code/scripts/rpi: bash Rpi5-InstallSystem.sh update|prepare|activate
 set -Eeuo pipefail
 
@@ -41,10 +41,11 @@ elif [[ $MODE == prepare ]]; then
 else
   echo 'The activate phase takes approximately 1 minute to run (actual time varies).'
 fi
-read -r -p 'Continue?? Yes/No: ' confirmation || exit 1
+motus_prompt_separator
+IFS= read -r -p 'Continue?? Yes/No: ' confirmation || exit 10
 case "${confirmation,,}" in
   yes|y) ;;
-  no|n) echo 'Cancelled without making changes.'; exit 0 ;;
+  no|n) echo 'Cancelled without making changes.'; exit 10 ;;
   *) echo 'Please answer Yes or No. No changes made.'; exit 1 ;;
 esac
 trap 'finish_report "$?"' EXIT
@@ -66,7 +67,7 @@ if [[ $MODE != update ]]; then
 id "$USER_NAME" >/dev/null 2>&1 || die "Missing $USER_NAME account."
 # Test as the owner first: an admin directory-traversal failure is NOT a missing repo.
 if ! sudo -H -u "$USER_NAME" test -e "$APP_DIR/.git"; then
-  die "Repository not found for $USER_NAME: $APP_DIR. Complete the Git bootstrap in Installation Guide v037 first."
+  die "Repository not found for $USER_NAME: $APP_DIR. Complete the Git bootstrap in Master Installation Guide (BOOTSTRAP / ACCOUNT; v038 §2) first."
 fi
 [[ -d /usr/share/wayland-sessions ]] || die 'Expected graphical Raspberry Pi OS installation.'
 need curl
@@ -87,40 +88,6 @@ grant_admin_access(){
   sudo test -d "$user_home" || die "kiosk account home missing: $user_home"
   sudo setfacl -R -m "u:$ADMIN_NAME:rwX" "$user_home"
   sudo find "$user_home" -type d -exec setfacl -m "d:u:$ADMIN_NAME:rwx" {} +
-}
-
-configure_kiosk_password(){
-  # Password entry is interactive and never echoed, placed in argv, or saved to disk.
-  [[ -t 0 ]] || die 'Password setup requires an interactive terminal; rerun prepare from a terminal.'
-  echo
-  echo 'kiosk account needs a password to administer the kiosk.'
-  echo 'You will use it for graphical login after logout, SSH password login'
-  echo '(if SSH password authentication is enabled), and sudo commands.'
-  echo 'Choose a strong password; do not reuse the hostname as a password.'
-  local password confirm
-  while :; do
-    read -r -s -p 'Enter new kiosk account password: ' password || die 'Password input cancelled.'
-    printf '\n'
-    read -r -s -p 'Re-enter kiosk account password: ' confirm || die 'Password confirmation cancelled.'
-    printf '\n'
-    if [[ -z "$password" ]]; then
-      echo 'Password cannot be empty. Please try again.'
-    elif [[ "$password" != "$confirm" ]]; then
-      echo 'Passwords do not match. Please try again.'
-    else
-      break
-    fi
-  done
-  # Do not include the password in command-line arguments or shell history.
-  printf '%s:%s\n' "$USER_NAME" "$password" | sudo chpasswd
-  unset password confirm
-  sudo usermod -aG sudo "$USER_NAME"
-  sudo passwd -S "$USER_NAME" | awk '{print "Password status for " $1 ": " $2}'
-  if ! id -nG "$USER_NAME" | tr ' ' '\n' | grep -qx sudo; then
-    die 'kiosk account was not added to the sudo group.'
-  fi
-  log 'kiosk account password and sudo membership configured.'
-  echo 'A new graphical or SSH login is required for sudo group membership to take effect.'
 }
 
 configure_avahi(){
@@ -157,15 +124,17 @@ update(){
   sudo apt-get update
   sudo apt-get -s dist-upgrade
   echo 'Review removals and dependency changes. Retain locally modified configuration when prompted unless intentionally replacing it.'
-  read -r -p 'Apply the displayed system upgrade? Yes/No: ' answer
-  [[ ${answer,,} == yes || ${answer,,} == y ]] || die 'Upgrade not approved.'
+  motus_prompt_separator
+  IFS= read -r -p 'Apply the displayed system upgrade? Yes/No: ' answer || exit 10
+  case ${answer,,} in yes|y) ;; no|n) echo 'Upgrade cancelled; no upgrade performed.'; exit 10 ;; *) die 'Invalid upgrade choice.' ;; esac
   sudo rm -f -- "$STATE"
   sudo apt-get dist-upgrade
   need rpi-eeprom-update
   log 'Check EEPROM; retain the configured firmware channel'
   sudo rpi-eeprom-update
   echo 'If the check reports an available update, choose Yes to stage it. Keep power connected through reboot.'
-  read -r -p 'Stage EEPROM update if available? Yes/No: ' answer
+  motus_prompt_separator
+  IFS= read -r -p 'Stage EEPROM update if available? Yes/No: ' answer || die 'EEPROM choice cancelled after system update; inspect manually.'
   case ${answer,,} in
     yes|y) sudo rpi-eeprom-update -a ;;
     no|n) echo 'EEPROM update not requested.' ;;
@@ -195,8 +164,12 @@ update(){
   sudo install -d -o root -g root -m 0755 /var/lib/motus-install
   printf '%s\n' "$BOOT_ID" | sudo tee "$STATE" >/dev/null
   log 'Update phase complete. Reboot manually; then verify uname -a and sudo rpi-eeprom-update.'
-  echo 'NEXT: sudo reboot; reconnect as admin; then:'
-  echo 'cd "$HOME/Projects/MOTUS_KIOSK/code/scripts/rpi" && bash Rpi5-InstallSystem.sh prepare' 
+  if [[ ${MOTUS_INSTALL_COORDINATED:-0} == 1 ]]; then
+    echo 'Reboot and resume only as directed by the installation wrapper.'
+  else
+    echo 'NEXT: sudo reboot; reconnect as admin; then:'
+    echo 'cd "$HOME/Projects/MOTUS_KIOSK/code/scripts/rpi" && bash Rpi5-InstallSystem.sh prepare'
+  fi
 }
 
 # Configure only a new kiosk, or verify that existing work matches the saved identity.
@@ -287,7 +260,7 @@ KIOSK_PY
 }
 
 prepare(){
-  configure_kiosk_password
+  motus_verify_credentials "$SCRIPT_DIR" "$(git -C "$SCRIPT_DIR" rev-parse HEAD)" || die "Account password setup incomplete. See master guide ACCOUNT (v038 §2.2)."
   log 'Install general tools, R and development libraries'
   sudo apt-get update
   sudo apt-get install -y git curl wget build-essential pkg-config acl swaybg util-linux \
@@ -463,7 +436,7 @@ PREPARE COMPLETED. MANUAL CHECKPOINT BEFORE ACTIVATE:
   6. Check: sudo ss -ltnp '( sport = :8081 )'  # no LISTEN rows
   7. Only then, return to the admin-owned Git installer directory:
      cd "${SCRIPT_DIR}"
-     bash Rpi5-InstallSystem.sh activate
+     $(if [[ ${MOTUS_INSTALL_COORDINATED:-0} == 1 ]]; then echo 'bash Rpi5-Install.sh --resume'; else echo 'bash Rpi5-InstallSystem.sh activate'; fi)
 
 EOF
 }
@@ -584,8 +557,12 @@ p.write_text(s[:start]+settings+body+s[end:])
 PY
   sudo systemctl set-default graphical.target
   motus_verify_lightdm "$USER_NAME" || die 'LightDM verification failed. Do not reboot.'
-  log 'Activation complete. Reboot MANUALLY once verified.'
-  echo 'NEXT: Without rebooting, run bash Rpi5-InstallDesktop.sh as admin from the trusted Git installer directory (code/scripts/rpi).'
+  log 'Activation complete. Do not reboot before desktop configuration.'
+  if [[ ${MOTUS_INSTALL_COORDINATED:-0} == 1 ]]; then
+    echo 'Return to the installation wrapper. Do not reboot until desktop setup completes.'
+  else
+    echo 'NEXT: Without rebooting, run bash Rpi5-InstallDesktop.sh as admin from the trusted Git installer directory (code/scripts/rpi).'
+  fi
   echo 'This programs OpenKiosk and Labwc autostart; reboot only after it completes.'
 }
 

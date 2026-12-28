@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# v023 — standalone fresh-card bootstrap; review before executing as admin.
+# v025 development — standalone fresh-card bootstrap; review before executing as admin.
 set -Eeuo pipefail
 SECONDS=0
 STEP='initial checks'
@@ -19,7 +19,8 @@ step(){ STEP=$1; printf '\n==> %s\n' "$STEP"; }
 [[ ! -L $HOME/Projects ]] || fail 'Projects is a symbolic link; inspect manually.'
 for cmd in sudo apt-get systemctl stat; do command -v "$cmd" >/dev/null || fail "Missing command: $cmd"; done
 step 'Approve bootstrap'
-read -r -p 'Install bootstrap dependencies and clone the trusted installer? Yes/No: ' answer || fail 'Input cancelled.'
+printf '\n------------------------------------------------------------\n'
+IFS= read -r -p 'Install bootstrap dependencies and clone the trusted installer? Yes/No: ' answer || fail 'Input cancelled.'
 case ${answer,,} in yes|y) ;; *) fail 'Bootstrap not approved; no installation changes made.';; esac
 sudo -v || fail 'Cannot obtain sudo authorization.'
 step 'Refresh APT package metadata'
@@ -53,8 +54,8 @@ step 'Verify checkout'
 [[ $(git -C "$DEST" branch --show-current) == main ]] || fail 'Unexpected Git branch.'
 DIR="$DEST/code/scripts/rpi"
 [[ -d $DIR && -O $DIR && ! -L $DIR ]] || fail 'Installer directory missing or not admin-owned.'
-for name in Rpi5-Bootstrap.sh Rpi5-SetupKioskAccount.sh Rpi5-InstallCommon.sh Rpi5-InstallSystem.sh Rpi5-InstallDesktop.sh Rpi5-OpenKiosk.cfg Rpi5-SecureKioskDesktop.sh Rpi5-PatchOpenKioskStatusPanel.sh Rpi5-BuildCache.sh Rpi5-ValidateDevelopment.py Rpi5-KioskAutostart.sh Rpi5-LabwcAutostart.sh Rpi5-ValidateSupervisor.py Rpi5-ConfigureAutostart.py MotusKioskLoading.png MotusKioskConnecting.png MotusKioskUnavailable.png Rpi5-Startup.conf Rpi5-ConfigureWifiRecovery.sh MotusWifiRecovery.sh motus-wifi-recovery.service motus-wifi-recovery.timer 99-motus-wifi-powersave.conf Rpi5-ValidateWifiRecovery.py; do
- [[ -f $DIR/$name && -r $DIR/$name && -O $DIR/$name && ! -L $DIR/$name ]] || fail "Required installer file missing or unsafe: $name. Ensure v023 has been committed to GitHub."
+for name in Rpi5-Bootstrap.sh Rpi5-Install.sh Rpi5-InstallState.py Rpi5-ValidateInstaller.py Rpi5-SetupKioskAccount.sh Rpi5-InstallCommon.sh Rpi5-InstallSystem.sh Rpi5-InstallDesktop.sh Rpi5-OpenKiosk.cfg Rpi5-SecureKioskDesktop.sh Rpi5-PatchOpenKioskStatusPanel.sh Rpi5-BuildCache.sh Rpi5-ValidateDevelopment.py Rpi5-KioskAutostart.sh Rpi5-LabwcAutostart.sh Rpi5-ValidateSupervisor.py Rpi5-ConfigureAutostart.py MotusKioskLoading.png MotusKioskConnecting.png MotusKioskUnavailable.png Rpi5-Startup.conf Rpi5-ConfigureWifiRecovery.sh MotusWifiRecovery.sh motus-wifi-recovery.service motus-wifi-recovery.timer 99-motus-wifi-powersave.conf Rpi5-ValidateWifiRecovery.py; do
+ [[ -f $DIR/$name && -r $DIR/$name && -O $DIR/$name && ! -L $DIR/$name ]] || fail "Required installer file missing or unsafe: $name. Ensure the reviewed installer has been committed to GitHub."
 done
 status=$(git -C "$DEST" status --porcelain --untracked-files=all) || fail 'Cannot check Git status.'
 [[ -z $status ]] || fail 'Working tree is not clean.'
@@ -63,4 +64,4 @@ revision=$(git -C "$DEST" rev-parse --verify HEAD) || fail 'Cannot resolve Git c
 # Ensure the downloaded bootstrap and approved checkout are the same version.
 cmp -s -- "${BASH_SOURCE[0]}" "$DIR/Rpi5-Bootstrap.sh" || fail 'Downloaded bootstrap differs from the checked-out version. Review the revisions before proceeding.'
 ls -l "$DIR"/Rpi5-*.sh "$DIR/Rpi5-OpenKiosk.cfg" || fail 'Cannot list installer files.'
-printf '\nBOOTSTRAP SUCCESS\nUser: admin\nHardware: Raspberry Pi 5\nOS: Trixie / ARM64\nDependencies and Avahi: PASS\nSparse checkout, ownership, permissions: PASS\nGit working tree: CLEAN\nGit commit: %s\nRecord the commit ID and review the installer before granting sudo access.\nNEXT (Section 2.2):\ncd "%s"\nbash Rpi5-SetupKioskAccount.sh\n' "$revision" "$DIR"
+printf '\nBOOTSTRAP SUCCESS\nUser: admin\nHardware: Raspberry Pi 5\nOS: Trixie / ARM64\nDependencies and Avahi: PASS\nSparse checkout, ownership, permissions: PASS\nGit working tree: CLEAN\nGit commit: %s\nRecord the commit ID and review the installer before granting sudo access.\nNEXT (Section 2.2):\ncd "%s"\nbash Rpi5-Install.sh\n' "$revision" "$DIR"

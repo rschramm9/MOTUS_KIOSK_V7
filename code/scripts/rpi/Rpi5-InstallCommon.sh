@@ -33,7 +33,8 @@ motus_valid_email(){
 }
 motus_prompt_kiosk_identity(){
     local confirmation
-    printf '\nEnter a name for this MOTUS KIOSK.\n'
+    motus_prompt_separator
+    printf 'Enter a name for this MOTUS KIOSK.\n'
     echo 'Use 4 to 12 ASCII letters (A-Z, a-z), digits (0-9), hyphens or underscores.'
     echo 'No spaces. Capitalization is preserved.'
     while :; do
@@ -41,7 +42,8 @@ motus_prompt_kiosk_identity(){
         motus_valid_kiosk_name "$KIOSK_NAME" && break
         echo 'Invalid kiosk name. Please try again.'
     done
-    printf '\nMOTUS KIOSK Administrator Contact\n'
+    motus_prompt_separator
+    printf 'MOTUS KIOSK Administrator Contact\n'
     echo 'Motus.org requires an administrator contact email address.'
     echo 'It will only be used to contact you if there is a need to communicate with you about your kiosk.'
     while :; do
@@ -106,7 +108,7 @@ motus_admin_checkout_revision(){
     local dir repo revision status mode
     dir=$(cd -- "$1" && pwd -P) || { motus_error 'Installer directory not accessible'; return 1; }
     repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || {
-        motus_error 'Use the admin-owned Git checkout (see Installation Guide v037), not an extracted archive.'; return 1; }
+        motus_error 'Use the admin-owned Git checkout (see Master Installation Guide (BOOTSTRAP / ACCOUNT; v038 §2)), not an extracted archive.'; return 1; }
     [[ $dir == "$repo/code/scripts/rpi" && -O $repo && -O $dir ]] || {
         motus_error 'Expected the admin-owned Git checkout at code/scripts/rpi.'; return 1; }
     mode=$(stat -c %a -- "$repo") || return 1
@@ -120,7 +122,7 @@ motus_check_install_revision(){
     local admin_revision kiosk_revision status
     admin_revision=$(motus_admin_checkout_revision "$1") || return 1
     kiosk_revision=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" rev-parse --verify HEAD) || {
-        motus_error 'Kiosk Git checkout missing; complete section 2 of Installation Guide v037.'; return 1; }
+        motus_error 'Kiosk Git checkout missing; complete section 2 of Master Installation Guide (BOOTSTRAP / ACCOUNT; v038 §2).'; return 1; }
     [[ $admin_revision == "$kiosk_revision" ]] || {
         motus_error "Git revision mismatch: admin=$admin_revision kiosk=$kiosk_revision. Review both before continuing."; return 1; }
     status=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" status --porcelain --untracked-files=all -- code/scripts/rpi) || return 1
@@ -150,4 +152,38 @@ motus_verify_lightdm(){
 motus_osk_off_choice(){
     sed -n '/^do_squeekboard[[:space:]]*()/,/^}/p' "$1" |
       sed -nE 's/.*"(S[0-9]+)[[:space:]]+Always Off"[[:space:]]+"On-screen keyboard disabled".*/\1/p' | sort -u
+}
+
+# Make interactive requests easy to locate amid package-manager output.
+motus_prompt_separator(){
+    printf '\n------------------------------------------------------------\n'
+}
+motus_prompt_password(){
+    local confirm
+    # Caller owns the password variable; never export or print it.
+    [[ $- != *x* ]] || { motus_error 'Disable shell tracing before credential setup.'; return 1; }
+    motus_prompt_separator
+    echo 'Choose the Linux kiosk account password (used for login and sudo).'
+    while :; do
+        IFS= read -r -s -p 'Enter new kiosk account password: ' password || { printf '\n'; unset password; return 1; }
+        printf '\n'
+        IFS= read -r -s -p 'Re-enter kiosk account password: ' confirm || { printf '\n'; unset password confirm; return 1; }
+        printf '\n'
+        if [[ -z $password ]]; then
+            echo 'Password cannot be empty. Please try again.'
+        elif [[ $password != "$confirm" ]]; then
+            echo 'Passwords do not match. Please try again.'
+        else
+            unset confirm
+            return 0
+        fi
+    done
+}
+motus_verify_credentials(){
+    local dir=$1 revision=$2 uid status
+    uid=$(id -u "$KIOSK_USER") || return 1
+    sudo python3 "$dir/Rpi5-InstallState.py" credential-check "$revision" "$KIOSK_USER" "$uid" || return 1
+    status=$(sudo passwd -S "$KIOSK_USER" | awk '{print $2}') || return 1
+    [[ $status == P ]] || { motus_error 'Kiosk password is not established/unlocked.'; return 1; }
+    id -nG "$KIOSK_USER" | tr ' ' '\n' | grep -qx sudo || { motus_error 'Kiosk sudo membership missing.'; return 1; }
 }

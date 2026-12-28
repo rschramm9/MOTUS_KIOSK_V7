@@ -1,5 +1,7 @@
 #!/bin/bash
-# v023: run as admin from the trusted Git checkout to select identity and clone the kiosk application.
+# v025 development: run as admin from the trusted Git checkout to select identity and clone the kiosk application.
+set +x
+unset password
 set -Eeuo pipefail
 SECONDS=0
 STEP='account setup'
@@ -13,28 +15,49 @@ source "$DIR/Rpi5-InstallCommon.sh"
 revision=$(motus_admin_checkout_revision "$DIR") || exit 1
 printf 'Installer Git revision: %s\n' "$revision"
 requested=${1:-}
+[[ -t 0 ]] || die 'Account setup requires an interactive terminal.'
+# Always fail on an existing production installation.
+[[ ! -e /etc/systemd/system/motus-shiny.service && ! -L /etc/systemd/system/motus-shiny.service ]] || die 'Existing Shiny service; fresh installation only.'
+
 if [[ -e /etc/motus-kiosk/install.conf || -L /etc/motus-kiosk/install.conf ]]; then
     motus_load_config
     motus_require_kiosk_identity
+    motus_verify_credentials "$DIR" "$revision" || die "Existing credential setup is incomplete; review manually."
     [[ -z $requested || $requested == "$KIOSK_USER" ]] || { echo 'Existing configured account differs. Automatic account migration is not supported.' >&2; exit 1; }
 else
     if [[ -z $requested ]]; then
-        read -r -p 'Kiosk username [MOTUS_USER]: ' requested
+        motus_prompt_separator
+        IFS= read -r -p 'Kiosk username [MOTUS_USER]: ' requested || exit 10
         requested=${requested:-MOTUS_USER}
     fi
     motus_valid_name "$requested" || { echo 'Invalid kiosk username.' >&2; exit 1; }
     KIOSK_USER=$requested
-    [[ -t 0 ]] || { echo 'Kiosk identity setup requires an interactive terminal.' >&2; exit 1; }
-    motus_prompt_kiosk_identity || { echo 'Kiosk identity input cancelled.' >&2; exit 1; }
+    if getent passwd "$KIOSK_USER" >/dev/null; then
+        die 'Selected account already exists without recorded setup. Choose a new dedicated account or review manually.'
+    fi
+    motus_prompt_password || { echo 'Password input cancelled.' >&2; exit 10; }
+    motus_prompt_kiosk_identity || { unset password; echo 'Kiosk identity input cancelled.' >&2; exit 10; }
+    motus_prompt_separator
     # Refuse to select a different account if Shiny is already configured.
     if [[ -f /etc/systemd/system/motus-shiny.service ]]; then
         existing=$(systemctl show motus-shiny.service -p User --value)
         [[ $existing == "$KIOSK_USER" ]] || { echo 'Existing Shiny service belongs to a different account; migration is not supported.' >&2; exit 1; }
     fi
     sudo -v
-    if ! getent passwd "$KIOSK_USER" >/dev/null; then
-        sudo useradd -m -s /bin/bash -- "$KIOSK_USER"
+    if sudo test -e /var/lib/motus-install/credentials.json || sudo test -L /var/lib/motus-install/credentials.json; then
+        die 'Existing credential marker without matching identity; review manually.'
     fi
+    if [[ -e /etc/motus-kiosk || -L /etc/motus-kiosk ]]; then
+        motus_secure_path /etc/motus-kiosk dir || die 'Unsafe configuration directory.'
+    fi
+    # useradd refuses a concurrent/existing account rather than adopting it.
+    sudo useradd -m -s /bin/bash -- "$KIOSK_USER"
+    printf '%s:%s\n' "$KIOSK_USER" "$password" | sudo chpasswd
+    unset password
+    sudo usermod -aG sudo "$KIOSK_USER"
+    [[ $(sudo passwd -S "$KIOSK_USER" | awk '{print $2}') == P ]] || die 'Password status is not P.'
+    id -nG "$KIOSK_USER" | tr ' ' '\n' | grep -qx sudo || die 'Kiosk sudo membership missing.'
+
     motus_resolve_account
     sudo -u "$KIOSK_USER" test -d "$KIOSK_HOME"
     [[ $(sudo stat -c %u -- "$KIOSK_HOME") == "$(id -u "$KIOSK_USER")" ]] || { echo 'Kiosk home is not owned by the selected account.' >&2; exit 1; }
@@ -46,12 +69,14 @@ else
     # noclobber prevents replacing a pre-existing selection.
     printf 'KIOSK_USER=%s\nKIOSK_NAME=%s\nKIOSK_ADMIN_EMAIL=%s\n' "$KIOSK_USER" "$KIOSK_NAME" "$KIOSK_ADMIN_EMAIL" | sudo bash -c 'umask 022; set -C; cat > /etc/motus-kiosk/install.conf'
     motus_load_config
+    sudo python3 "$DIR/Rpi5-InstallState.py" credential-create "$revision" "$KIOSK_USER" "$(id -u "$KIOSK_USER")"
+    motus_verify_credentials "$DIR" "$revision" || die 'Credential setup verification failed.'
 fi
 sudo install -d -o root -g root -m 0755 /usr/local/lib/motus-kiosk
 sudo install -o root -g root -m 0644 "$DIR/Rpi5-InstallCommon.sh" /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh
 printf 'Kiosk account: %s\nHome: %s\nPrimary group: %s\nProject: %s\n' "$KIOSK_USER" "$KIOSK_HOME" "$KIOSK_GROUP" "$APP_DIR"
 printf 'Kiosk name: %s\n' "$KIOSK_NAME"
-printf 'Account and kiosk identity saved. Prepare will set the password and sudo membership.\n'
+printf 'Account, kiosk identity, password and sudo membership established. Use a fresh login to authenticate.\n'
 
 STEP='application checkout'
 printf '\n==> %s\n' "$STEP"
@@ -77,4 +102,9 @@ sudo setfacl -m u:admin:--x "$KIOSK_HOME" "$KIOSK_HOME/Projects" || die 'Cannot 
 sudo setfacl -R -m u:admin:rX "$APP_DIR" || die 'Cannot grant admin read access to application.'
 [[ -r $APP_DIR/global.R && -x $APP_DIR ]] || die 'Admin cannot access application after ACL setup.'
 motus_check_install_revision "$DIR" || die 'Final revision verification failed.'
-printf '\nACCOUNT AND APPLICATION SETUP SUCCESS\nNEXT: bash Rpi5-InstallSystem.sh update\n'
+printf '\nACCOUNT AND APPLICATION SETUP SUCCESS\n'
+if [[ ${MOTUS_INSTALL_COORDINATED:-0} == 1 ]]; then
+    echo 'Return to the installation wrapper for the next step.'
+else
+    echo 'NEXT (standalone manual procedure): bash Rpi5-InstallSystem.sh update'
+fi

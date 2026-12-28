@@ -6,13 +6,14 @@ source /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh
 motus_load_config || exit 1
 [[ $(id -un) == "$KIOSK_USER" ]] || { echo "Run as configured kiosk account: $KIOSK_USER" >&2; exit 1; }
 echo "Patching OpenKiosk profiles for user: $(id -un)"
-(( $# == 0 )) || { echo 'Usage: Rpi5-PatchOpenKioskStatusPanel.sh (no arguments)' >&2; exit 2; }
-if pgrep -u "$(id -u)" -ix OpenKiosk >/dev/null; then
+mode=${1:-patch}
+(( $# <= 1 )) && [[ $mode == patch || $mode == --verify ]] || { echo 'Usage: Rpi5-PatchOpenKioskStatusPanel.sh [--verify]' >&2; exit 2; }
+if [[ $mode == patch ]] && pgrep -u "$(id -u)" -ix OpenKiosk >/dev/null; then
   echo 'Quit OpenKiosk before patching.' >&2; exit 1
 fi
-python3 - <<'PY'
+python3 - "$mode" <<'PY'
 from pathlib import Path
-import configparser, re, shutil, os, tempfile, pwd
+import configparser, re, shutil, os, tempfile, pwd, sys
 home=Path(pwd.getpwuid(os.getuid()).pw_dir).resolve()
 root=home/'.mdg'/'openkiosk'
 ini=root/'profiles.ini'
@@ -53,6 +54,12 @@ for p in profiles:
             clean=re.sub(r'(?m)^[ \t]*user_pref\([ \t]*"toolkit\.legacyUserProfileCustomizations\.stylesheets"[ \t]*,[^\n]*\);[ \t]*$','',old).rstrip()
             new=(clean+'\n' if clean else '')+pref+'\n'
         changes.append((f,backup,old,new))
+if sys.argv[1]=='--verify':
+    for f,_,old,new in changes:
+        if not f.is_file() or old != new:
+            raise SystemExit(f'Managed status panel patch missing or different: {f}')
+    print(f'PASS: verified {len(profiles)} OpenKiosk profile(s) without modification.')
+    raise SystemExit(0)
 for f,backup,old,new in changes:
     if f.exists() and old==new: continue
     f.parent.mkdir(exist_ok=True)
