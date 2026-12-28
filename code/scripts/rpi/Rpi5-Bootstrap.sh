@@ -5,7 +5,7 @@ SECONDS=0
 STEP='initial checks'
 DEST="$HOME/Projects/MOTUS_KIOSK"
 REPO=https://github.com/rschramm9/MOTUS_KIOSK.git
-fail(){ printf '\nERROR [%s]: %s\nInstallation stopped. Do not proceed to Section 2.2.\n' "$STEP" "$*" >&2; exit 1; }
+fail(){ printf '\nERROR [%s]: %s\nInstallation stopped. See Master Installation Guide v039 §2.1 BOOTSTRAP; do not proceed to §2.2.\n' "$STEP" "$*" >&2; exit 1; }
 trap 'fail "Unexpected failure at line $LINENO (exit $?). Review the command output above."' ERR
 trap 'rc=$?; printf "Elapsed: %s seconds (exit %s).\n" "$SECONDS" "$rc"; if (( rc != 0 )) && [[ -e $DEST || -L $DEST ]]; then printf "Inspect existing destination: %s. No automatic cleanup performed.\n" "$DEST" >&2; fi' EXIT
 step(){ STEP=$1; printf '\n==> %s\n' "$STEP"; }
@@ -64,4 +64,4 @@ revision=$(git -C "$DEST" rev-parse --verify HEAD) || fail 'Cannot resolve Git c
 # Ensure the downloaded bootstrap and approved checkout are the same version.
 cmp -s -- "${BASH_SOURCE[0]}" "$DIR/Rpi5-Bootstrap.sh" || fail 'Downloaded bootstrap differs from the checked-out version. Review the revisions before proceeding.'
 ls -l "$DIR"/Rpi5-*.sh "$DIR/Rpi5-OpenKiosk.cfg" || fail 'Cannot list installer files.'
-printf '\nBOOTSTRAP SUCCESS\nUser: admin\nHardware: Raspberry Pi 5\nOS: Trixie / ARM64\nDependencies and Avahi: PASS\nSparse checkout, ownership, permissions: PASS\nGit working tree: CLEAN\nGit commit: %s\nRecord the commit ID and review the installer before granting sudo access.\nNEXT (Section 2.2):\ncd "%s"\nbash Rpi5-Install.sh\n' "$revision" "$DIR"
+printf '\nBOOTSTRAP SUCCESS\nUser: admin\nHardware: Raspberry Pi 5\nOS: Trixie / ARM64\nDependencies and Avahi: PASS\nSparse checkout, ownership, permissions: PASS\nGit working tree: CLEAN\nGit commit: %s\nRecord the commit ID and review the installer before granting sudo access.\nNEXT (Section 2.2): Master Installation Guide v039 ACCOUNT\ncd "%s"\nbash Rpi5-Install.sh\n' "$revision" "$DIR"

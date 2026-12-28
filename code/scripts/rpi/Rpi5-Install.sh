@@ -23,26 +23,27 @@ state(){ sudo python3 "$DIR/Rpi5-InstallState.py" "$1" "$revision" "${@:2}"; }
 boot(){ cat /proc/sys/kernel/random/boot_id; }
 get_state(){
     local row
-    row=$(state get) || die 'Cannot read verified progress. See master guide ACCOUNT / recovery.'
+    row=$(state get) || die 'Cannot read verified progress. See master guide v039 A7. Wrapper recovery.'
     read -r phase status bound_user bound_uid recorded_boot result <<<"$row"
 }
 resume_hint(){ printf '\nAs admin, from the trusted installer directory:\n  cd "%s"\n  bash Rpi5-Install.sh --resume\n' "$DIR"; }
 guide(){
-    # Stable identifiers, with existing v038 navigation until guide v039 is finalized.
+    # Stable section identifiers correspond to v039 master guide anchors.
     case "$1" in
-      ACCOUNT) ref='§2.2 Select the kiosk account and kiosk identity; §2.3 Verify the scripted application checkout'; trouble='Appendix A2 — Repository reported missing / permission denied';;
-      UPDATE|UPDATE-REBOOT) ref='§2 — Required system update and reboot'; trouble='Same section — update, EEPROM and on-screen keyboard checks';;
-      PREPARE) ref='§3 — Script 1, phase A — prepare the system'; trouble='§3 — package errors; Appendix A2';;
-      SHINY-CHECK) ref='§4 — Mandatory manual Shiny and desktop checkpoint'; trouble='Appendix A3 — Shiny not HTTP-ready';;
-      ACTIVATE) ref='§5 — Script 1, phase B — activate Shiny, logging and LightDM'; trouble='Appendices A3, A4, A6';;
-      DESKTOP) ref='§6 — Script 2 — programmatic OpenKiosk and Labwc configuration; §6.1 Wi-Fi recovery'; trouble='Appendices A4, A5; §6 — rollback';;
-      FINAL-REBOOT) ref='§7 — Reboot and acceptance testing'; trouble='Appendices A3–A5';;
-      PROFILE-PATCH) ref='§9 — OpenKiosk status-panel patch (v1.03)'; trouble='Same section; Appendix A5';;
-      ACCEPTANCE) ref='§7 and fresh SD card acceptance checklist; Appendix E'; trouble='Appendix A — Troubleshooting';;
-      DONE) ref='§7 — Reboot and acceptance testing'; trouble='§8 — Maintenance, logs and upgrades';;
+      ACCOUNT) ref='2.2 ACCOUNT — Kiosk account and identity (#phase-account); 2.3 Application checkout verification (#account-checkout)'; trouble='A2. Repository reported missing / permission denied (#trouble-repository)';;
+      UPDATE) ref='2.4 UPDATE — System update and EEPROM (#phase-update)'; trouble='2.4 UPDATE — System update and EEPROM (#phase-update)';;
+      UPDATE-REBOOT) ref='2.5 UPDATE-REBOOT — Verify update and reboot (#phase-update-reboot)'; trouble='2.4 UPDATE — System update and EEPROM (#phase-update)';;
+      PREPARE) ref='3. PREPARE — System preparation (#phase-prepare)'; trouble='3. PREPARE — System preparation (#phase-prepare); A2. Repository reported missing / permission denied (#trouble-repository)';;
+      SHINY-CHECK) ref='4. SHINY-CHECK — Manual Shiny and Firefox verification (#phase-shiny-check)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny)';;
+      ACTIVATE) ref='5. ACTIVATE — System activation (#phase-activate)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny); A4. LightDM still logs into admin or verification fails (#trouble-lightdm); A6. OpenKiosk package reports GNOME warnings (#trouble-gnome)';;
+      DESKTOP) ref='6. DESKTOP — Desktop and OpenKiosk configuration (#phase-desktop); 6.1 Wi-Fi recovery (#wifi-install)'; trouble='A4. LightDM still logs into admin or verification fails (#trouble-lightdm); A5. OpenKiosk still shows first-time setup (#trouble-browser)';;
+      FINAL-REBOOT) ref='7.1 FINAL-REBOOT — First automatic kiosk startup (#phase-final-reboot)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny); A5. OpenKiosk still shows first-time setup (#trouble-browser)';;
+      PROFILE-PATCH) ref='7.2 PROFILE-PATCH — OpenKiosk status-panel patch (#phase-profile-patch)'; trouble='7.2 PROFILE-PATCH — OpenKiosk status-panel patch (#phase-profile-patch)';;
+      ACCEPTANCE) ref='7.3 ACCEPTANCE — Final installation checks (#phase-acceptance)'; trouble='A7. Wrapper recovery (#trouble-wrapper)';;
+      DONE) ref='7.3 ACCEPTANCE — Final installation checks (#phase-acceptance)'; trouble='8. Maintenance and configuration (#maintenance)';;
       *) die 'Unknown phase reference.';;
     esac
-    printf 'Reference: Master Installation Guide v038 — %s\nTroubleshooting: %s\n' "$ref" "$trouble"
+    printf 'Reference: Master Installation Guide v039 — %s\nGuide: docs/MOTUS_KIOSK_RPi5_Installation_Guide_v039.md (Word edition also available)\nTroubleshooting: %s\nWrapper recovery: A7. Wrapper recovery (#trouble-wrapper)\n' "$ref" "$trouble"
 }
 heading(){
     printf '\n============================================================\n PHASE %s — %s\n============================================================\n' "$phase" "$1"
@@ -209,7 +210,7 @@ while :; do
         heading 'System preparation'
         echo 'Estimated duration: about 18 minutes (actual time varies).'
         run_phase verify_prepare bash "$DIR/Rpi5-InstallSystem.sh" prepare
-        echo 'Perform the manual Shiny and Firefox checks in the master guide §4.'
+        echo 'Perform the manual Shiny and Firefox checks in the master guide v039 §4 SHINY-CHECK.'
         resume_hint; exit 0;;
       SHINY-CHECK)
         heading 'Manual Shiny and Firefox verification'

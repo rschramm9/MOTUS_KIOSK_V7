@@ -108,7 +108,7 @@ motus_admin_checkout_revision(){
     local dir repo revision status mode
     dir=$(cd -- "$1" && pwd -P) || { motus_error 'Installer directory not accessible'; return 1; }
     repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || {
-        motus_error 'Use the admin-owned Git checkout (see Master Installation Guide (BOOTSTRAP / ACCOUNT; v038 §2)), not an extracted archive.'; return 1; }
+        motus_error 'Use the admin-owned Git checkout (see Master Installation Guide v039, BOOTSTRAP / ACCOUNT (§2)), not an extracted archive.'; return 1; }
     [[ $dir == "$repo/code/scripts/rpi" && -O $repo && -O $dir ]] || {
         motus_error 'Expected the admin-owned Git checkout at code/scripts/rpi.'; return 1; }
     mode=$(stat -c %a -- "$repo") || return 1
@@ -122,7 +122,7 @@ motus_check_install_revision(){
     local admin_revision kiosk_revision status
     admin_revision=$(motus_admin_checkout_revision "$1") || return 1
     kiosk_revision=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" rev-parse --verify HEAD) || {
-        motus_error 'Kiosk Git checkout missing; complete section 2 of Master Installation Guide (BOOTSTRAP / ACCOUNT; v038 §2).'; return 1; }
+        motus_error 'Kiosk Git checkout missing; complete section 2 of Master Installation Guide v039, BOOTSTRAP / ACCOUNT (§2).'; return 1; }
     [[ $admin_revision == "$kiosk_revision" ]] || {
         motus_error "Git revision mismatch: admin=$admin_revision kiosk=$kiosk_revision. Review both before continuing."; return 1; }
     status=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" status --porcelain --untracked-files=all -- code/scripts/rpi) || return 1

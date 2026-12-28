@@ -83,7 +83,7 @@ printf '\n==> %s\n' "$STEP"
 sudo -v || die 'Cannot obtain sudo authorization.'
 # A rerun may resume account setup, but never overwrites an existing application.
 if sudo -H -u "$KIOSK_USER" test -e "$APP_DIR" || sudo -H -u "$KIOSK_USER" test -L "$APP_DIR"; then
-    die "Application destination already exists: $APP_DIR. Review it manually; no clone or overwrite attempted. If the checkout is complete, verify its revision and ACLs using Section 2.3."
+    die "Application destination already exists: $APP_DIR. Review it manually; no clone or overwrite attempted. If the checkout is complete, verify its revision and ACLs using Master Installation Guide v039 Section 2.3; see A7 for wrapper recovery."
 fi
 sudo -H -u "$KIOSK_USER" mkdir -p -- "$KIOSK_HOME/Projects" || die 'Cannot create kiosk Projects directory.'
 sudo -H -u "$KIOSK_USER" test ! -L "$KIOSK_HOME/Projects" || die 'Kiosk Projects directory is a symlink.'

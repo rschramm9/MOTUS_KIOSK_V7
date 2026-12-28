@@ -112,7 +112,7 @@ for phase in mod['PHASES']:
     assert phase in wrapper
 for name in ('Rpi5-Install.sh','Rpi5-InstallState.py'):
     assert name in (root/'Rpi5-Bootstrap.sh').read_text()
-print('PASS: wrapper/bootstrap integration and phase reference coverage (guide v038 numbering)')
+print('PASS: wrapper/bootstrap integration and phase reference coverage (guide v039 numbering)')
 
 # Verify the exact existing profile writer and new read-only verification against a fixture.
 profile_script=(root/'Rpi5-PatchOpenKioskStatusPanel.sh').read_text()

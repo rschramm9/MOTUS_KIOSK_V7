@@ -67,7 +67,7 @@ if [[ $MODE != update ]]; then
 id "$USER_NAME" >/dev/null 2>&1 || die "Missing $USER_NAME account."
 # Test as the owner first: an admin directory-traversal failure is NOT a missing repo.
 if ! sudo -H -u "$USER_NAME" test -e "$APP_DIR/.git"; then
-  die "Repository not found for $USER_NAME: $APP_DIR. Complete the Git bootstrap in Master Installation Guide (BOOTSTRAP / ACCOUNT; v038 §2) first."
+  die "Repository not found for $USER_NAME: $APP_DIR. Complete the Git bootstrap in Master Installation Guide v039, BOOTSTRAP / ACCOUNT (§2) first."
 fi
 [[ -d /usr/share/wayland-sessions ]] || die 'Expected graphical Raspberry Pi OS installation.'
 need curl
@@ -260,7 +260,7 @@ KIOSK_PY
 }
 
 prepare(){
-  motus_verify_credentials "$SCRIPT_DIR" "$(git -C "$SCRIPT_DIR" rev-parse HEAD)" || die "Account password setup incomplete. See master guide ACCOUNT (v038 §2.2)."
+  motus_verify_credentials "$SCRIPT_DIR" "$(git -C "$SCRIPT_DIR" rev-parse HEAD)" || die "Account password setup incomplete. See master guide ACCOUNT (v039 §2.2)."
   log 'Install general tools, R and development libraries'
   sudo apt-get update
   sudo apt-get install -y git curl wget build-essential pkg-config acl swaybg util-linux \
