@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MOTUS_KIOSK RPi5 supervisor — v022 development candidate (OpenKiosk 115).
+# MOTUS_KIOSK RPi5 supervisor — v023 development candidate (OpenKiosk 115).
 # Run as the kiosk account from Labwc autostart, not as root.
 set -u
 CONFIG=/etc/motus-kiosk/startup.conf
@@ -12,7 +12,7 @@ HttpTimeoutSec=3
 ExtendedLoadingThresholdSec=30
 OutOfServiceThresholdSec=120
 BrowserRestartDelaySec=5
-ConsecutiveHttpFailures=3
+ConsecutiveHttpFailures=15
 MonitorShinyInvocationID=true
 BrowserTerminationTimeoutSec=10
 
@@ -148,7 +148,7 @@ browser_exited() {
     log "Abnormal exit; initiating browser recovery"
 }
 
-log "RPi5 OpenKiosk supervisor v022 started"
+log "RPi5 OpenKiosk supervisor v023 started"
 log "Startup configuration: interval=${HttpCheckIntervalSec}s timeout=${HttpTimeoutSec}s extended=${ExtendedLoadingThresholdSec}s unavailable=${OutOfServiceThresholdSec}s browser-restart=${BrowserRestartDelaySec}s failures=$ConsecutiveHttpFailures monitor-invocation=$MonitorShinyInvocationID"
 show_splash MotusKioskLoading.png
 

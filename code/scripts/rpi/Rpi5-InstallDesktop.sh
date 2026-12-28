@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MOTUS_KIOSK desktop configuration — Raspberry Pi 5 / Debian 13
-# v022: run as admin from the trusted Git checkout; Rpi5-OpenKiosk.cfg is tracked alongside.
+# v023 fresh installation and home-directory cleanup; run as admin from trusted Git checkout.
 set -Eeuo pipefail
 trap 'echo "ERROR: Desktop configuration did not complete. No reboot has been initiated. Correct the error and rerun: bash Rpi5-InstallDesktop.sh" >&2' ERR
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -314,9 +314,48 @@ for account in "$KIOSK_USER" admin; do
     done
 done
 
+# Fresh dedicated-kiosk installation: remove unused standard home folders.
+# Run as each owner, not root; do not follow directory symlinks or touch other folders.
+echo 'Removing unused home directories and their contents (Music, Templates, Pictures, Videos, Public)...'
+for account in admin "$KIOSK_USER"; do
+    account_home=$(getent passwd "$account" | cut -d: -f6)
+    [[ -n "$account_home" ]] || fail "Missing home directory for $account"
+    sudo -H -u "$account" bash -s -- "$account_home" <<'BASHCLEANUP'
+set -euo pipefail
+home=$1
+[[ $(id -u) != 0 && "$home" == /* && "$home" != / && -d "$home" && ! -L "$home" && -O "$home" ]] || {
+    echo "ERROR: Unsafe or unowned home directory: $home" >&2
+    exit 1
+}
+for folder in Music Templates Pictures Videos Public; do
+    target="$home/$folder"
+    if [[ -L "$target" ]]; then
+        echo "Skipped: $target (symbolic link)"
+    elif [[ -d "$target" ]]; then
+        if mountpoint -q -- "$target"; then
+            echo "ERROR: Refusing to remove mounted directory: $target" >&2
+            exit 1
+        fi
+        rm -rf --one-file-system -- "$target"
+        [[ ! -e "$target" && ! -L "$target" ]] || {
+            echo "ERROR: Directory remains: $target" >&2
+            exit 1
+        }
+        echo "Removed: $target"
+    elif [[ -e "$target" ]]; then
+        echo "Skipped: $target (not a directory)"
+    else
+        echo "Skipped: $target (does not exist)"
+    fi
+done
+BASHCLEANUP
+done
+
 # Apply the validated system-wide keyboard lockdown only after desktop configuration.
 [[ -f "$SCRIPT_DIR/Rpi5-SecureKioskDesktop.sh" ]] || fail 'Desktop security script missing.'
 sudo bash "$SCRIPT_DIR/Rpi5-SecureKioskDesktop.sh" --apply
+# Install Wi-Fi recovery after the existing security / autoconnect configuration.
+sudo bash "$SCRIPT_DIR/Rpi5-ConfigureWifiRecovery.sh"
 sudo systemctl set-default graphical.target
 motus_verify_lightdm "$KIOSK_USER" || fail 'Unexpected effective LightDM configuration; do not reboot.'
 sudo grep -F "BEGIN MOTUS v020 desktop suppression" /etc/xdg/labwc/autostart

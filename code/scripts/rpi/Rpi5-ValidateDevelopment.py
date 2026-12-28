@@ -191,7 +191,7 @@ with tempfile.TemporaryDirectory() as t:
  git19(seed,'init','-q','-b','main'); git19(seed,'config','user.name','Fixture'); git19(seed,'config','user.email','fixture@example.invalid')
  scripts=seed/'code/scripts/rpi'; scripts.mkdir(parents=True)
  import shutil
- for f in [*root.glob('Rpi5-*'), *root.glob('MotusKiosk*.png')]:
+ for f in [*root.glob('Rpi5-*'), *root.glob('MotusKiosk*.png'), *root.glob('MotusWifiRecovery.sh'), *root.glob('motus-wifi-recovery.*'), *root.glob('99-motus-wifi-powersave.conf')]:
   if f.is_file(): shutil.copy2(f,scripts/f.name)
  boot=(root/'Rpi5-Bootstrap.sh').read_text(); boot=boot.replace('REPO=https://github.com/rschramm9/MOTUS_KIOSK.git',f'REPO={remote.as_uri()}')
  model=t/'model'; model.write_text('Raspberry Pi 5 Model B'); osfile=t/'os-release'; osfile.write_text('VERSION_CODENAME=trixie\n')
@@ -288,4 +288,35 @@ print('PASS: v022 three pre-generated PNG signatures and dimensions')
 assert (root/'Rpi5-LabwcAutostart.sh').read_text().splitlines()[-1] == '/usr/local/lib/motus-kiosk/Rpi5-KioskAutostart.sh &'
 subprocess.run(['sh','-n',str(root/'Rpi5-LabwcAutostart.sh')],check=True)
 print('PASS: Labwc wrapper syntax and installed runtime path')
+# Pending final release: exact per-account home cleanup body, no real home paths.
+cleanup=(root/'Rpi5-InstallDesktop.sh').read_text().split("<<'BASHCLEANUP'\n",1)[1].split('\nBASHCLEANUP',1)[0]
+with tempfile.TemporaryDirectory() as t:
+ t=pathlib.Path(t)
+ outside=t/'outside'; outside.mkdir(); (outside/'keep').write_text('outside')
+ for name in ('admin','FIELD_KIOSK'):
+  home=t/name; home.mkdir()
+  for folder in ('Music','Templates','Pictures','Videos','Public','Desktop','Documents','Downloads','Projects'):
+   d=home/folder; d.mkdir(); (d/'keep').write_text(folder)
+  (home/'Music'/'nested').mkdir()
+  (home/'Music'/'nested'/'sample').write_text('remove')
+  def run_cleanup(path):
+   return subprocess.run(['bash','-s','--',str(path)],input=cleanup,text=True,capture_output=True)
+  p=run_cleanup(home)
+  assert p.returncode==0,(p.stdout,p.stderr)
+  for folder in ('Music','Templates','Pictures','Videos','Public'): assert not (home/folder).exists()
+  for folder in ('Desktop','Documents','Downloads','Projects'): assert (home/folder/'keep').read_text()==folder
+  (home/'Public').symlink_to(outside,target_is_directory=True)
+  p=run_cleanup(home)
+  assert p.returncode==0 and 'symbolic link' in p.stdout
+  assert (home/'Public').is_symlink() and (outside/'keep').read_text()=='outside'
+  (home/'Public').unlink(); (home/'Public').write_text('not a folder')
+  p=run_cleanup(home)
+  assert p.returncode==0 and 'does not exist' in p.stdout and 'not a directory' in p.stdout,(p.stdout,p.stderr)
+  assert (home/'Public').read_text()=='not a folder'
+  assert run_cleanup('/').returncode!=0
+  assert run_cleanup(t/'missing').returncode!=0
+  link=t/(name+'-link');link.symlink_to(home,target_is_directory=True)
+  assert run_cleanup(link).returncode!=0
+print('PASS: home cleanup for both accounts, nested content, missing folders, reruns, symlink/non-directory preservation and unsafe home rejection')
 subprocess.run(['python3',str(root/'Rpi5-ValidateSupervisor.py')],check=True)
+subprocess.run(['python3',str(root/'Rpi5-ValidateWifiRecovery.py')],check=True)

@@ -1,6 +1,6 @@
-# MOTUS_KIOSK Raspberry Pi 5 — v022 installer — pre-release
+# MOTUS_KIOSK Raspberry Pi 5 — v023 installer — pre-release
 
-December 16, 2026. **Pre-release for fresh-card qualification.** GitHub is the installation source; the archive is for release tracking. See the bundled Installation Guide v036 for the complete procedure. Do not install from an extracted ZIP or overwrite a working repository. The v022 changes must first be committed to GitHub.
+December 27, 2026. **Pre-release for fresh-card qualification.** GitHub is the installation source; the archive is for release tracking. See the bundled Installation Guide v037 for the complete procedure. Do not install from an extracted ZIP or overwrite a working repository. The v023 changes must first be committed to GitHub.
 
 ## Repository layout
 
@@ -10,7 +10,7 @@ All `Rpi5-` installation and maintenance files are tracked in `code/scripts/rpi/
 
 ### 1. Obtain the trusted installer from GitHub as admin
 
-Use a fresh Raspberry Pi OS desktop installation and log in as `admin`, not root. GitHub is the installation source; commit the reviewed v022 files to `main` before starting. The bootstrap is the only script downloaded separately. If `curl` is unavailable, install it with `sudo apt-get -o APT::Update::Error-Mode=any update && sudo apt-get install -y curl` and stop if that fails.
+Use a fresh Raspberry Pi OS desktop installation and log in as `admin`, not root. GitHub is the installation source; commit the reviewed v023 files to `main` before starting. The bootstrap is the only script downloaded separately. If `curl` is unavailable, install it with `sudo apt-get -o APT::Update::Error-Mode=any update && sudo apt-get install -y curl` and stop if that fails.
 
 ```bash
 cd "$HOME"
@@ -41,7 +41,7 @@ Press Enter for `MOTUS_USER`, or choose a distinct kiosk username (e.g. `FIELD_K
 
 Immediately after choosing the Linux account, enter the **kiosk name** (4–12 ASCII characters, only `A-Z`, `a-z`, `0-9`, `-`, `_`; case is preserved, no spaces or default). Next enter the **kiosk administrator email address twice**. The script explains the Motus.org contact requirement before prompting. Invalid names, invalid email formats and mismatched email entries are rejected and reprompted. Email confirmation is case-sensitive. The validator accepts common unquoted ASCII email addresses (letters, digits, dots, underscores, plus, percent and hyphen in the local part; a dotted domain); unusual quoted addresses and internationalized mailbox names are not supported. There is no network, DNS, SMTP or delivery verification.
 
-The selection is stored in the root-owned, locally readable `/etc/motus-kiosk/install.conf` as three data fields: `KIOSK_USER`, `KIOSK_NAME`, and `KIOSK_ADMIN_EMAIL`. Do not commit this generated file or real contact details to GitHub. The kiosk name is independent of both the hostname and Linux username. Re-running account setup with an existing complete selection reuses it; it does not change that selection or prompt again. Legacy one-field configuration remains readable for maintenance, but v022 installation requires a fresh three-field setup and does not migrate an existing installation automatically.
+The selection is stored in the root-owned, locally readable `/etc/motus-kiosk/install.conf` as three data fields: `KIOSK_USER`, `KIOSK_NAME`, and `KIOSK_ADMIN_EMAIL`. Do not commit this generated file or real contact details to GitHub. The kiosk name is independent of both the hostname and Linux username. Re-running account setup with an existing complete selection reuses it; it does not change that selection or prompt again. Legacy one-field configuration remains readable for maintenance, but v023 installation requires a fresh three-field setup and does not migrate an existing installation automatically.
 
 Load account variables with:
 
@@ -106,6 +106,9 @@ bash Rpi5-InstallSystem.sh activate
 
 Verify Shiny and LightDM (both installers now capture stderr/stdout and verify user, timeout and session). Do not reboot between activation and desktop configuration.
 
+
+**Fresh-card warning:** Desktop setup removes Music, Templates, Pictures, Videos and Public (including contents) from both admin and the configured kiosk account, if those directories exist. Preserve needed files before proceeding. Other home directories are retained; the cleanup runs as each account owner and skips symlinks or non-directory entries. After reboot, confirm these folders have not been recreated by XDG login settings.
+
 ```bash
 bash Rpi5-InstallDesktop.sh
 ```
@@ -117,13 +120,13 @@ cd "$HOME/Projects/MOTUS_KIOSK" && \
 bash code/scripts/rpi/Rpi5-PatchOpenKioskStatusPanel.sh
 ```
 
-Restart OpenKiosk and verify status panel suppression. For BuildCache, use `bash code/scripts/rpi/Rpi5-BuildCache.sh` from the kiosk checkout. For optional soak setup and privileged security maintenance, use the trusted admin-owned checkout. See v036 for details.
+Restart OpenKiosk and verify status panel suppression. For BuildCache, use `bash code/scripts/rpi/Rpi5-BuildCache.sh` from the kiosk checkout. For optional soak setup and privileged security maintenance, use the trusted admin-owned checkout. See v037 for details.
 
-### v022 desktop suppression, startup readiness and browser recovery
+### v023 desktop suppression, startup readiness and browser recovery
 
 The kiosk account starts Labwc without PCManFM desktop icons or the wf-panel-pi taskbar; other accounts retain their normal desktop. System autostart retains kanshi and XDG startup. Three validated 1920 × 1080 PNGs are installed under `/usr/local/lib/motus-kiosk/splash/` (root:root, mode 644). The root-owned executable supervisor is installed at `/usr/local/lib/motus-kiosk/Rpi5-KioskAutostart.sh` (mode 755). The kiosk's Labwc autostart contains only the managed launcher wrapper invoking that supervisor in the background. The prepare phase installs swaybg; no Python image library is required at runtime. The initial splash remains behind the browser. A short black interval during rendering is possible.
 
-The supervisor waits for a successful HTTP 200 from `http://127.0.0.1:8081/` before launching OpenKiosk, including after abnormal browser termination. It checks only local Shiny, not Motus.org. It continues retrying indefinitely, using elapsed time and changing splash only when needed. During browser operation, three consecutive HTTP failures or a change in the Shiny service InvocationID initiate automatic browser recovery. A runtime flock prevents duplicate supervisors. It logs transitions to journald (`motus-openkiosk`). A successful HTTP response is readiness evidence, not a full application health check.
+The supervisor waits for a successful HTTP 200 from `http://127.0.0.1:8081/` before launching OpenKiosk, including after abnormal browser termination. It checks only local Shiny, not Motus.org. It continues retrying indefinitely, using elapsed time and changing splash only when needed. During browser operation, 15 consecutive HTTP failures or a change in the Shiny service InvocationID initiate automatic browser recovery. A runtime flock prevents duplicate supervisors. It logs transitions to journald (`motus-openkiosk`). A successful HTTP response is readiness evidence, not a full application health check.
 
 #### Administrator timing configuration
 
@@ -136,7 +139,7 @@ The desktop installer creates root-owned `/etc/motus-kiosk/startup.conf` (mode 6
 | ExtendedLoadingThresholdSec | 30 | 10 |
 | OutOfServiceThresholdSec | 120 | 40 |
 | BrowserRestartDelaySec | 5 | 5 |
-| ConsecutiveHttpFailures | 3 | 3 |
+| ConsecutiveHttpFailures | 15 | 15 |
 | MonitorShinyInvocationID | true | true |
 | BrowserTerminationTimeoutSec | 10 | 10 |
 
@@ -163,7 +166,7 @@ For a runtime Shiny interruption, stop the service with `sudo systemctl stop mot
 
 For rollback, inspect the original `autostart.pre-motus-v020` backups in `/etc/xdg/labwc/` and the kiosk user's `.config/labwc/`; restore only reviewed backups with `sudo cp -a`. If no prior kiosk file existed, inspect and remove only the newly installed kiosk autostart or restore direct `/bin/OpenKiosk &`. Check shell syntax before rebooting. A zero exit indicates normal termination, not proof of authentication. Manually relaunched browsers are not supervised. HTTP unavailability triggers browser recovery but does not restart Shiny. A browser hang or application failure that still returns HTTP 200 is not independently detected. SSH remains the administrative recovery path.
 
-## Shared R library and power management (v022)
+## Shared R library and power management (v023)
 
 The prepare phase creates the `motus-r` group with admin and the configured kiosk account, and applies group write access, setgid and default ACL inheritance on `/opt/motus/R-library`. Both accounts use the same first R library; packages are installed as admin without root privileges. Re-login or reboot to obtain new group membership in existing sessions. Both accounts remain trusted maintenance accounts; neither account nor the shared library should be accessible to the public. Do not run root R against this shared library. Stop Shiny before package maintenance and restart after changes. RStudio is mandatory and has a desktop shortcut for each account.
 
@@ -173,6 +176,42 @@ The activate phase keeps OpenKiosk 115.20.0, corrects vendor package ownership t
 
 Preserves the v002 keyboard code and baseline directory. Adds kiosk-account-specific panel configuration, removing `netman` and its following `spacing2` token from both widget lists. Missing/empty user configuration inherits the system defaults; other user settings are retained. Existing `.pre-motus` backup is adopted when available; original panel data is recorded in the root-owned baseline manifest. The system panel is untouched. The panel is replaced as the kiosk account; a reboot is still required to load the configuration. The script enumerates Wi-Fi profiles by UUID and type, changes retry count only for autoconnect-enabled Wi-Fi profiles, records previous retry values in `wifi-retries-baseline.tsv`, leaves disabled profiles and Ethernet alone, and never reads or changes passwords. Profiles added later require rerunning the configuration. No NetworkManager restart or reboot is initiated. If a step fails, earlier staged changes may remain; inspect output, correct the issue and rerun. This is not a transactional installer or account migration tool.
 
+## Wi-Fi recovery (v023)
+
+The desktop installer applies the validated Wi-Fi power-saving policy and installs the recovery watchdog after desktop security. It disables Wi-Fi power saving by default for continuously AC-powered kiosks. NetworkManager applies the policy on the next activation or reboot. It is not necessary to disable IPv6, change DNS servers, pin a BSSID or restart NetworkManager.
+
+If the Pi is connected by Wi-Fi during installation, the installer automatically selects the active wlan0 profile UUID, records it in the root-owned `/etc/motus-kiosk/wifi-recovery.conf` and enables the watchdog. For Ethernet-only installations the runtime is installed but the timer is not enabled. To configure Wi-Fi later, connect to the intended network and run from the trusted admin-owned checkout:
+
+```bash
+cd "$HOME/Projects/MOTUS_KIOSK/code/scripts/rpi"
+sudo bash Rpi5-ConfigureWifiRecovery.sh
+```
+
+To explicitly choose a saved profile, first list profiles with `nmcli -f NAME,UUID,TYPE,AUTOCONNECT connection show`, then append `--profile UUID` using the actual Wi-Fi profile UUID. Do not copy UUIDs from other installations. Rerun after replacing the configured profile. The script checks the selected profile type, interface binding and autoconnect. It does not read passwords or create Wi-Fi profiles. Ensure the saved credentials permit unattended reconnection.
+
+The watchdog is a root-owned oneshot service, `motus-wifi-recovery.service`, run by `motus-wifi-recovery.timer` 60 seconds after boot and 30 seconds after each completion. It retries the saved profile with a 30-second connection timeout only when wlan0 is disconnected (state 30), NetworkManager is active, the radio is enabled, and device/profile autoconnect is enabled. It leaves healthy or connecting interfaces alone and respects administrative disconnection. It does not change routing, DNS, profiles or Shiny. It does not detect a link that remains associated but has broken DNS or upstream connectivity.
+
+After reboot, verify on a Wi-Fi installation:
+
+```bash
+iw dev wlan0 get power_save
+nmcli device status
+systemctl is-enabled motus-wifi-recovery.timer
+systemctl is-active motus-wifi-recovery.timer
+systemctl list-timers --all motus-wifi-recovery.timer
+sudo journalctl -b -t motus-wifi-recovery --no-pager
+systemctl --failed
+```
+
+Expect power save off, connected WLAN, enabled/active timer, and no failed units. Healthy checks are silent. For a controlled recovery test, use an Ethernet SSH session or local admin terminal; confirm the timer is active and the Wi-Fi profile UUID is correct. Run `sudo nmcli connection down uuid UUID` (substitute the actual UUID). Wait up to 70 seconds and check the journal and link. Expect reconnection without touching the kiosk UI. Do not use `nmcli device disconnect` for this test: it disables device autoconnect and the watchdog intentionally respects that choice. Confirm actual Motus data and local UI recovery as well.
+
+To suspend recovery for maintenance, use `sudo systemctl stop motus-wifi-recovery.timer motus-wifi-recovery.service`; resume with `sudo systemctl start motus-wifi-recovery.timer`. To disable permanently use `sudo systemctl disable --now motus-wifi-recovery.timer` and stop the oneshot service if active. Do not stop NetworkManager. For intentional radio-off operation the watchdog is harmless. Review the final soak record for the known DNS limitation.
+
+
+
+
+For optional BuildCache cron configuration, see documents/5_MAINTENANCE_LINUX_BUILDCACHE.md.
+
 ## Validation and limitations
 
-See VALIDATION_RESULTS.txt (included in the versioned archive). Local syntax and mocked/fixture tests only; no actual system configuration was changed by the validation utility. The earlier manual Wi-Fi security tests on motus passed: netman absent, radio recovery in six seconds, invalid temporary profile failed without visual dialog or credential exposure, valid profile restored in five seconds, and reboot persistence. Integrated v003 configuration and reboot persistence passed on the v016 fresh-card installation using `motus-user`; physical security tests, external access-point interruption, banner recovery after apparent Motus outage, v022 fresh-card installation and extended soak remain open. Retry count zero removes the normal finite retry limit but is not a guarantee against all failure modes. See the v036 guide and changelog for outstanding qualification requirements.
+See VALIDATION_RESULTS.txt for local syntax and isolated fixture results, and docs/FINAL_SOAK_RESULTS_2026-12-27.md for physical validation of the v022 fresh card with v023 runtime settings. The integrated v023 installer must still pass a fresh-card test. The watchdog does not repair associated-but-unusable Wi-Fi, DNS or remote outages; no automatic reset of NetworkManager, DNS or IPv6 is added.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MOTUS_KIOSK Raspberry Pi OS Trixie installer — v022 pre-release
+# MOTUS_KIOSK Raspberry Pi OS Trixie installer — v023 pre-release
 # Run from the admin-owned Git checkout, code/scripts/rpi: bash Rpi5-InstallSystem.sh update|prepare|activate
 set -Eeuo pipefail
 
@@ -66,7 +66,7 @@ if [[ $MODE != update ]]; then
 id "$USER_NAME" >/dev/null 2>&1 || die "Missing $USER_NAME account."
 # Test as the owner first: an admin directory-traversal failure is NOT a missing repo.
 if ! sudo -H -u "$USER_NAME" test -e "$APP_DIR/.git"; then
-  die "Repository not found for $USER_NAME: $APP_DIR. Complete the Git bootstrap in Installation Guide v036 first."
+  die "Repository not found for $USER_NAME: $APP_DIR. Complete the Git bootstrap in Installation Guide v037 first."
 fi
 [[ -d /usr/share/wayland-sessions ]] || die 'Expected graphical Raspberry Pi OS installation.'
 need curl

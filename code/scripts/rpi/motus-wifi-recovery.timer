@@ -1,0 +1,11 @@
+[Unit]
+Description=MOTUS_KIOSK Periodic Wi-Fi Recovery Check
+
+[Timer]
+OnBootSec=60s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+Unit=motus-wifi-recovery.service
+
+[Install]
+WantedBy=timers.target

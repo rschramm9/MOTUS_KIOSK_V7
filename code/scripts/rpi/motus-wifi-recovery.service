@@ -1,0 +1,10 @@
+[Unit]
+Description=MOTUS_KIOSK Wi-Fi Recovery
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/motus-kiosk/wifi-recovery.conf
+ExecStart=/usr/local/lib/motus-kiosk/MotusWifiRecovery.sh
+TimeoutStartSec=90
+SyslogIdentifier=motus-wifi-recovery
