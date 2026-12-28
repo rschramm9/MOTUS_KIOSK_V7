@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MOTUS_KIOSK desktop configuration — Raspberry Pi 5 / Debian 13
-# v023 fresh installation and home-directory cleanup; run as admin from trusted Git checkout.
+# v024 fresh installation and persistent XDG home-directory cleanup; run as admin from trusted Git checkout.
 set -Eeuo pipefail
 trap 'echo "ERROR: Desktop configuration did not complete. No reboot has been initiated. Correct the error and rerun: bash Rpi5-InstallDesktop.sh" >&2' ERR
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -327,6 +327,21 @@ home=$1
     echo "ERROR: Unsafe or unowned home directory: $home" >&2
     exit 1
 }
+# Initialize the selected account's XDG directory configuration before its
+# first graphical login. Then disable only the five unwanted assignments.
+# Do not disable XDG directory management globally.
+export HOME="$home" XDG_CONFIG_HOME="$home/.config"
+command -v xdg-user-dirs-update >/dev/null || {
+    echo "ERROR: xdg-user-dirs-update is required for persistent cleanup" >&2
+    exit 1
+}
+if [[ ! -f "$XDG_CONFIG_HOME/user-dirs.dirs" ]]; then
+    xdg-user-dirs-update
+fi
+for type in MUSIC TEMPLATES PICTURES VIDEOS PUBLICSHARE; do
+    xdg-user-dirs-update --set "$type" "$home"
+done
+echo "Configured unwanted XDG directory assignments for $(id -un)"
 for folder in Music Templates Pictures Videos Public; do
     target="$home/$folder"
     if [[ -L "$target" ]]; then

@@ -288,21 +288,56 @@ print('PASS: v022 three pre-generated PNG signatures and dimensions')
 assert (root/'Rpi5-LabwcAutostart.sh').read_text().splitlines()[-1] == '/usr/local/lib/motus-kiosk/Rpi5-KioskAutostart.sh &'
 subprocess.run(['sh','-n',str(root/'Rpi5-LabwcAutostart.sh')],check=True)
 print('PASS: Labwc wrapper syntax and installed runtime path')
-# Pending final release: exact per-account home cleanup body, no real home paths.
+# v024: exact per-account XDG configuration and cleanup body, no real home paths.
 cleanup=(root/'Rpi5-InstallDesktop.sh').read_text().split("<<'BASHCLEANUP'\n",1)[1].split('\nBASHCLEANUP',1)[0]
 with tempfile.TemporaryDirectory() as t:
  t=pathlib.Path(t)
  outside=t/'outside'; outside.mkdir(); (outside/'keep').write_text('outside')
+ # Model the xdg-user-dirs-update CLI with an isolated user-dirs.dirs file.
+ # This checks shell call order, selective assignments and failure handling;
+ # it is not a substitute for the real Raspberry Pi login test.
+ mockbin=t/'bin'; mockbin.mkdir()
+ mock=mockbin/'xdg-user-dirs-update'
+ mock.write_text("""#!/usr/bin/env python3
+import os, pathlib, re, sys
+home=pathlib.Path(os.environ['HOME'])
+config=pathlib.Path(os.environ['XDG_CONFIG_HOME'])/'user-dirs.dirs'
+if os.environ.get('XDG_TEST_FAIL')=='1': sys.exit(1)
+defaults={'DESKTOP':'Desktop','DOWNLOAD':'Downloads','DOCUMENTS':'Documents','MUSIC':'Music','TEMPLATES':'Templates','PICTURES':'Pictures','VIDEOS':'Videos','PUBLICSHARE':'Public'}
+if not config.exists():
+    config.parent.mkdir(parents=True,exist_ok=True)
+    config.write_text(''.join(f'XDG_{k}_DIR="$HOME/{v}"\\n' for k,v in defaults.items()))
+if len(sys.argv)>1:
+    assert len(sys.argv)==4 and sys.argv[1]=='--set' and sys.argv[2] in defaults
+    assert pathlib.Path(sys.argv[3])==home
+    # Check the mapping update happens before directory deletion.
+    if os.environ.get('XDG_TEST_EXPECT_FOLDERS')=='1':
+        assert all((home/defaults[k]).is_dir() for k in ('MUSIC','TEMPLATES','PICTURES','VIDEOS','PUBLICSHARE'))
+    text=config.read_text()
+    text=re.sub(r'^XDG_'+sys.argv[2]+r'_DIR=.*$',lambda m:'XDG_'+sys.argv[2]+'_DIR="$HOME/"',text,flags=re.M)
+    config.write_text(text)
+""")
+ mock.chmod(0o755)
  for name in ('admin','FIELD_KIOSK'):
   home=t/name; home.mkdir()
   for folder in ('Music','Templates','Pictures','Videos','Public','Desktop','Documents','Downloads','Projects'):
    d=home/folder; d.mkdir(); (d/'keep').write_text(folder)
   (home/'Music'/'nested').mkdir()
   (home/'Music'/'nested'/'sample').write_text('remove')
-  def run_cleanup(path):
-   return subprocess.run(['bash','-s','--',str(path)],input=cleanup,text=True,capture_output=True)
-  p=run_cleanup(home)
+  def run_cleanup(path, **extra):
+   return subprocess.run(['bash','-s','--',str(path)],input=cleanup,text=True,capture_output=True,env={**os.environ,'PATH':str(mockbin)+':'+os.environ['PATH'],**extra})
+  # Exercise initial configuration and existing custom assignments.
+  if name=='admin':
+   cfg=home/'.config'; cfg.mkdir()
+   (cfg/'user-dirs.dirs').write_text('XDG_DESKTOP_DIR="$HOME/Desktop"\nXDG_DOWNLOAD_DIR="$HOME/CustomDownloads"\nXDG_DOCUMENTS_DIR="$HOME/Documents"\n'+''.join(f'XDG_{k}_DIR="$HOME/{v}"\n' for k,v in [('MUSIC','Music'),('TEMPLATES','Templates'),('PICTURES','Pictures'),('VIDEOS','Videos'),('PUBLICSHARE','Public')]))
+  p=run_cleanup(home,XDG_TEST_FAIL='1')
+  assert p.returncode!=0 and (home/'Music'/'nested'/'sample').is_file()
+  p=run_cleanup(home,XDG_TEST_EXPECT_FOLDERS='1')
   assert p.returncode==0,(p.stdout,p.stderr)
+  config=(home/'.config'/'user-dirs.dirs').read_text()
+  for key in ('MUSIC','TEMPLATES','PICTURES','VIDEOS','PUBLICSHARE'): assert f'XDG_{key}_DIR="$HOME/"' in config
+  assert 'XDG_DESKTOP_DIR="$HOME/Desktop"' in config and 'XDG_DOCUMENTS_DIR="$HOME/Documents"' in config
+  assert ('XDG_DOWNLOAD_DIR="$HOME/CustomDownloads"' if name=='admin' else 'XDG_DOWNLOAD_DIR="$HOME/Downloads"') in config
   for folder in ('Music','Templates','Pictures','Videos','Public'): assert not (home/folder).exists()
   for folder in ('Desktop','Documents','Downloads','Projects'): assert (home/folder/'keep').read_text()==folder
   (home/'Public').symlink_to(outside,target_is_directory=True)
@@ -317,6 +352,6 @@ with tempfile.TemporaryDirectory() as t:
   assert run_cleanup(t/'missing').returncode!=0
   link=t/(name+'-link');link.symlink_to(home,target_is_directory=True)
   assert run_cleanup(link).returncode!=0
-print('PASS: home cleanup for both accounts, nested content, missing folders, reruns, symlink/non-directory preservation and unsafe home rejection')
+print('PASS: XDG setup and selective assignment before cleanup; fresh/existing config, preserved custom paths, failed configuration blocks deletion; both accounts, reruns, symlink/non-directory preservation and unsafe home rejection (mock XDG CLI)')
 subprocess.run(['python3',str(root/'Rpi5-ValidateSupervisor.py')],check=True)
 subprocess.run(['python3',str(root/'Rpi5-ValidateWifiRecovery.py')],check=True)
