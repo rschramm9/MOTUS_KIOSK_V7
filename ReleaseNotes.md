@@ -1,3 +1,39 @@
+**6.3.11 29-Dec-2026**
+During recent extended motus.org server maintenance downtime, motus queries returned
+HTTP 503 (Service Unavailable), exposing several weaknesses in HTTP response handling
+and subsequent processing of empty detection dataframes.
+
+utility_functions.R
+  - Modified readUrlWithTimeout() to trap all non-200 HTTP responses before parsing HTML content.
+  - Added HTTP status codes and error descriptions to warning messages.
+
+ReceiverDetections.R
+  - Corrected initialization of the detections dataframe to include all required column names.
+  - Fixed a pre-existing bug that discarded results retrieved from the inactive cache.
+  - Corrected the detection exclusion dataframe validation to prevent filtering errors
+    when no detections are available.
+  - Added handling of missing species names to prevent species normalization errors
+    and default to the unknown species page.
+
+receiverDeploymentDetections.R
+  - Relocated the HTML scraping debug message to follow successful XML document validation.
+    
+
+**6.3.10 03-Dec-2026**
+The functionality exists to open the kiosk in any of the supported languages but it is a global variable hard-coded in global.R (default_UI_lang). Need to add parameter to kiosk.cfg file that sets it. The parameter if missing defaults to 'en' to not break existing kiosks.
+
+ui.R
+- Replace global variable default_UI_lang with config.DefaultLanguage
+- Add pickerInput option: selected = config.DefaultLanguage
+
+server.R
+- Replace global variable default_UI_lang with config.DefaultLanguage
+
+- configUtils.R - handle kiosk.cfg parameter DefaultLanguage and create config.DefaultLanguage
+
+global.R
+- remove hard-coded variable default_UI_lang
+
 **6.3.9  (11-Nov-2026)**
 For deploying kiosks to a web hosting service like shinyapps.io, pathnames+filenames in www/speciespages were exceeding a 100 character path/filename limit imposed by shinyapps.io or ConnectCloud. I changed all html species pages references to directory "species_images" to simply "images" to shorten the paths and modified the directory names to be consistent.
 
