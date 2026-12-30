@@ -1,4 +1,16 @@
-# MOTUS_KIOSK
+# MOTUS_KIOSK_V7
+> [!IMPORTANT]
+> **MOTUS KIOSK 7.x **
+>
+> This repository is for MOTUS_KIOSK Version 7.x 
+>
+>**If you are looking for legacy Version 6.x MOTUS_KIOSK you are in the wong place.**
+>
+> **Looking for Version 6.xx MOTUS_KIOSK?** Use the [MOTUS_KIOSK_V6] repository (https://github.com/rschramm9/MOTUS_KIOSK_V6) for the legacy MSWindows-only project.
+> You are strongly urged to migrate your kiosk from Version 6 to Version 7.
+
+---
+
 ## Nature Center MOTUS Kiosk System
 
 This project began as public display or "kiosk"" for a Motus receiver station for the US Fish and Wildlife Service (USFWS) Ankeny Hill Nature Center. The goal is to engage public visitors to the site with a simple near-realtime display of current migratory bird tag detection events at the selected receiver. It presents a very simple limited number of screens that are easy to navigate. 
@@ -14,26 +26,25 @@ The Motus Wildlife Tracking System (Motus) is an international collaborative res
 Below are some example screen captures.
 
 *Figure 1 - Kiosk homepage*
-![Figure1](./documentation/md_images/RM_KioskHomepage.png)
-
+![Figure1](./documentation/images/RM_KioskHomepage.png)
 
 *Figure 2 - The Kiosk Receiver Detections tab panel
-![Figure2](./documentation/md_images/RM_KioskReceiverDetections.png)
+![Figure2](./documentation/images/RM_KioskReceiverDetections.png)
 
 
 
 *Figure 3 - The Kiosk Receiver Detections map panel
-![Figure3](./documentation/md_images/RM_KioskReceiverDetectionsMap.png)
+![Figure3](./documentation/images/RM_KioskReceiverDetectionsMap.png)
 
 
 
 *Figure 4 - Easily customized for your organization.
 
-![Figure4](./documentation/md_images/RM_FINLEYHomepage.png)
+![Figure4](./documentation/images/RM_FINLEYHomepage.png)
 
-![Figure4](./documentation/md_images/RM_HNCHomepage.png)
+![Figure4](./documentation/images/RM_HNCHomepage.png)
 
-![Figure4](./documentation/md_images/RM_WLNCHomepage.png)
+![Figure4](./documentation/images/RM_WLNCHomepage.png)
 
 
 
@@ -92,6 +103,7 @@ These are the machines I have used:
 - Apple Macbook Pro (circa 2018) 2.9 Ghz Intel core i9  32Gb w/macOS  12.6  (my development system)
 - As of Winter 2026 it looks several PC options are available new online in the $400-$500 dollar range however prices appear to fluctuate due to tarifs.
   
+
 The touchscreen I use is : Dell 24 Touchscreen Model P2424HT (Dell.com ~$450).
 Also the Viewsonic TD2760 which is a somewhat larger screen (27") at $530 new (found for much less on the used/ebay market)
 
