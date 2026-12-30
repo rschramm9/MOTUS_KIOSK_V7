@@ -51,8 +51,8 @@ assert list(ns['wifi_profiles']())==[('11111111-1111-1111-1111-111111111111','ye
 subprocess.check_output=original_check_output
 print('PASS: mocked Wi-Fi profile enumeration excludes Ethernet')
 wrapper=(root/'Rpi5-BuildCache.sh').read_text()
-assert '"$SCRIPT_DIR/../../.."' in wrapper and '*/code/scripts/rpi' in wrapper
-assert (root/'../../..').resolve().name=='MOTUS_KIOSK'
+assert '"$SCRIPT_DIR/../../.."' in wrapper and '*/installation/rpi5/scripts' in wrapper
+assert (root/'../../../global.R').is_file()
 print('PASS: new BuildCache relative project path')
 
 # Exercise Git-only bootstrap guards with real commits; no real account or sudo changes.
@@ -61,14 +61,14 @@ with tempfile.TemporaryDirectory() as t:
  def git(path,*args):
   return subprocess.run(['git','-C',str(path),*args],check=True,capture_output=True,text=True).stdout.strip()
  git(seed,'init','-q','-b','main'); git(seed,'config','user.name','MOTUS validation'); git(seed,'config','user.email','validation@example.invalid')
- scripts=seed/'code/scripts/rpi'; scripts.mkdir(parents=True)
+ scripts=seed/'installation/rpi5/scripts'; scripts.mkdir(parents=True)
  (scripts/'Rpi5-Test.sh').write_text('#!/bin/bash\ntrue\n')
  app=seed/'kiosks/DEFAULT'; app.mkdir(parents=True); (app/'kiosk.cfg').write_text('example\n')
  git(seed,'add','.'); git(seed,'commit','-qm','baseline')
  subprocess.run(['git','clone','-q','--bare',str(seed),str(remote)],check=True)
  git(remote,'config','uploadpack.allowFilter','true')
  subprocess.run(['git','clone','-q','--branch','main','--filter=blob:none','--sparse',remote.as_uri(),str(admin)],check=True)
- admin.chmod(0o700); git(admin,'sparse-checkout','set','code/scripts/rpi'); scripts=admin/'code/scripts/rpi'
+ admin.chmod(0o700); git(admin,'sparse-checkout','set','installation/rpi5'); scripts=admin/'installation/rpi5/scripts'
  git(admin,'config','user.name','MOTUS validation'); git(admin,'config','user.email','validation@example.invalid')
  subprocess.run(['git','clone','-q','--branch','main',remote.as_uri(),str(kiosk)],check=True)
  assert (scripts/'Rpi5-Test.sh').is_file() and not (admin/'kiosks').exists() and (kiosk/'kiosks/DEFAULT/kiosk.cfg').is_file()
@@ -80,8 +80,8 @@ with tempfile.TemporaryDirectory() as t:
   assert (result.returncode==0)==expected,(result.stdout,result.stderr)
  check_git(); check_git(revision_only=True)
  admin.chmod(0o755); check_git(False,True); admin.chmod(0o700)
- (scripts/'Rpi5-Test.sh').write_text('modified\n'); check_git(False); git(admin,'restore','code/scripts/rpi/Rpi5-Test.sh')
- (kiosk/'code/scripts/rpi/Rpi5-Test.sh').write_text('modified\n'); check_git(False); git(kiosk,'restore','code/scripts/rpi/Rpi5-Test.sh')
+ (scripts/'Rpi5-Test.sh').write_text('modified\n'); check_git(False); git(admin,'restore','installation/rpi5/scripts/Rpi5-Test.sh')
+ (kiosk/'installation/rpi5/scripts/Rpi5-Test.sh').write_text('modified\n'); check_git(False); git(kiosk,'restore','installation/rpi5/scripts/Rpi5-Test.sh')
  (kiosk/'startup.cfg').write_text('local data\n'); check_git()
  (admin/'revision.txt').write_text('new revision\n'); git(admin,'add','revision.txt'); git(admin,'commit','-qm','advance')
  check_git(False)
@@ -189,11 +189,12 @@ with tempfile.TemporaryDirectory() as t:
  def git19(path,*args):
   return subprocess.check_output(['git','-C',str(path),*args],text=True).strip()
  git19(seed,'init','-q','-b','main'); git19(seed,'config','user.name','Fixture'); git19(seed,'config','user.email','fixture@example.invalid')
- scripts=seed/'code/scripts/rpi'; scripts.mkdir(parents=True)
+ scripts=seed/'installation/rpi5/scripts'; scripts.mkdir(parents=True)
  import shutil
- for f in [*root.glob('Rpi5-*'), *root.glob('MotusKiosk*.png'), *root.glob('MotusWifiRecovery.sh'), *root.glob('motus-wifi-recovery.*'), *root.glob('99-motus-wifi-powersave.conf')]:
+ shutil.copytree(root.parent/'resources', scripts.parent/'resources')
+ for f in [*root.glob('Rpi5-*'), root/'MotusWifiRecovery.sh']:
   if f.is_file(): shutil.copy2(f,scripts/f.name)
- boot=(root/'Rpi5-Bootstrap.sh').read_text(); boot=boot.replace('REPO=https://github.com/rschramm9/MOTUS_KIOSK.git',f'REPO={remote.as_uri()}')
+ boot=(root/'Rpi5-Bootstrap.sh').read_text(); boot=boot.replace('REPO=https://github.com/rschramm9/MOTUS_KIOSK_V7.git',f'REPO={remote.as_uri()}')
  model=t/'model'; model.write_text('Raspberry Pi 5 Model B'); osfile=t/'os-release'; osfile.write_text('VERSION_CODENAME=trixie\n')
  boot=boot.replace('/proc/device-tree/model',str(model)).replace('/etc/os-release',str(osfile))
  mocks='''
@@ -241,7 +242,7 @@ with tempfile.TemporaryDirectory() as t:
  for f in ('global.R','server.R','ui.R','kiosks/DEFAULT/kiosk.cfg'):
   p=seed/f; p.parent.mkdir(parents=True,exist_ok=True); p.write_text('fixture')
  git19(seed,'add','.'); git19(seed,'commit','-qm','fixture'); rev=git19(seed,'rev-parse','HEAD'); subprocess.run(['git','clone','-q','--bare',str(seed),str(remote)],check=True)
- stage=(root/'Rpi5-SetupKioskAccount.sh').read_text().split("STEP='application checkout'",1)[1].replace('https://github.com/rschramm9/MOTUS_KIOSK.git',remote.as_uri())
+ stage=(root/'Rpi5-SetupKioskAccount.sh').read_text().split("STEP='application checkout'",1)[1].replace('https://github.com/rschramm9/MOTUS_KIOSK_V7.git',remote.as_uri())
  prefix='''set -Eeuo pipefail
 STEP='application checkout'
 die(){ echo "ERROR [$STEP]: $*" >&2; exit 1; }
@@ -283,7 +284,7 @@ for user in ('motus-user','FIELD_KIOSK'):
 print('PASS: v020 system autostart guarded transform, alternate username, preserved services, idempotence and conflict rejection')
 import struct
 for name in ('Loading','Connecting','Unavailable'):
- png=(root/f'MotusKiosk{name}.png').read_bytes(); assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(1920,1080)
+ png=(root.parent/'resources'/f'MotusKiosk{name}.png').read_bytes(); assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(1920,1080)
 print('PASS: v022 three pre-generated PNG signatures and dimensions')
 assert (root/'Rpi5-LabwcAutostart.sh').read_text().splitlines()[-1] == '/usr/local/lib/motus-kiosk/Rpi5-KioskAutostart.sh &'
 subprocess.run(['sh','-n',str(root/'Rpi5-LabwcAutostart.sh')],check=True)

@@ -1,0 +1,54 @@
+MOTUS_KIOSK v025 integrated local qualification — 2026-12-28
+Development fixtures on isolated Linux host; no production Pi or hardware qualification.
+Baseline v024; D01/D05 logic retained, D02–D04 documentation and references added.
+
+=== Installer state, password and phase fixtures ===
+PASS: complete phase sequence, explicit reboot gates, cancel/retry, fail closed, identity, revision, schema and history
+PASS: atomic progress persistence; private mode, symlink and unsafe permission rejection
+PASS: password empty/mismatch retry, literal whitespace, EOF, no echoed test secret
+PASS: actual wrapper phase result/cancellation handling, postcondition failure prevents completion
+PASS: wrapper/bootstrap integration and phase reference coverage (guide v039 numbering)
+PASS: actual profile patch/read-only verify, missing/altered content, no mutation in verify mode
+
+=== Documentation cross references ===
+PASS: actual wrapper phase outputs match v039 headings/anchors; quick-start covers every phase
+PASS: relative links and explicit anchors in new/restructured guides and source README
+PASS: 59 bash command examples parse without executing
+PASS: Word container, native section headings, all explicit bookmarks and internal hyperlinks
+
+=== Runtime and development regression (Rpi5-ValidateDevelopment.py) ===
+PASS delayed startup: loading, connecting, unavailable
+PASS single instance
+PASS runtime outage then automatic recovery
+PASS healthy service invocation change
+PASS unexpected browser exit recovery
+PASS authorized normal exit / desktop restore
+PASS: exact Wi-Fi watchdog recovery, retry, healthy/transitional state, administrative controls and invalid configuration
+PASS: isolated Wi-Fi installer Ethernet-only, active profile, retained profile, explicit UUID and invalid/ineligible profile rejection
+PASS: bash syntax (16 scripts)
+PASS: embedded Python syntax (13 blocks)
+PASS: default and alternative identity, distinct home/group, invalid input, unsafe permissions
+PASS: both LightDM transformations with alternate account and repeated application
+PASS: panel transformation, empty/partial/custom configuration and idempotence
+PASS: mocked Wi-Fi profile enumeration excludes Ethernet
+PASS: new BuildCache relative project path
+PASS: actual sparse admin and full kiosk Git clones from a local bare remote
+PASS: real Git commits; protected admin checkout; clean installer paths; matching revision; mismatch and dirty-tree rejection; unrelated local data allowed
+PASS: LightDM effective verification, stdout/stderr, whitespace, both usernames, missing/wrong/conflicting settings, failed command
+PASS: Firefox launcher generation for both homes, ESR alternative, executable bit, quick_exec and backup
+PASS: on-screen keyboard menu selector (Always Off, changed menu numbering, no unsafe fallback)
+PASS: ASCII kiosk-name boundaries and common email-format validation
+PASS: prompt retries, exact case-sensitive email confirmation, cancellation on EOF
+PASS: new three-field persistent config, legacy maintenance compatibility, strict invalid/unsafe config rejection
+PASS: named DEFAULT clone, exact AdminContact replacement, startup selection, cache copy, rerun preservation, verification, conflict and bad-template rejection
+PASS: v019 real local sparse clone, clean revision, 700 mode; wrong user/architecture, existing destination, declined approval, APT/Avahi/clone failure and changed bootstrap stop with diagnostics
+PASS: v019 full application clone stage, existing destination preservation, revision mismatch, ACL failure and clone failure
+PASS: v020 system autostart guarded transform, alternate username, preserved services, idempotence and conflict rejection
+PASS: v022 three pre-generated PNG signatures and dimensions
+PASS: Labwc wrapper syntax and installed runtime path
+PASS: XDG setup and selective assignment before cleanup; fresh/existing config, preserved custom paths, failed configuration blocks deletion; both accounts, reruns, symlink/non-directory preservation and unsafe home rejection (mock XDG CLI)
+
+The browser kill is intentional in the simulated unexpected-exit test. Supervisor and Wi-Fi fixture suites also passed separately.
+
+The integrated v024 XDG hardware gate and v025 fresh-card tests remain open. No release authorization.
+PASS: final Word document rendered to 17 pages; checked pagination, headings, tables, code blocks and page numbering.

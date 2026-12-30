@@ -109,11 +109,11 @@ motus_admin_checkout_revision(){
     dir=$(cd -- "$1" && pwd -P) || { motus_error 'Installer directory not accessible'; return 1; }
     repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || {
         motus_error 'Use the admin-owned Git checkout (see Master Installation Guide v039, BOOTSTRAP / ACCOUNT (§2)), not an extracted archive.'; return 1; }
-    [[ $dir == "$repo/code/scripts/rpi" && -O $repo && -O $dir ]] || {
-        motus_error 'Expected the admin-owned Git checkout at code/scripts/rpi.'; return 1; }
+    [[ $dir == "$repo/installation/rpi5/scripts" && -O $repo && -O $dir ]] || {
+        motus_error 'Expected the admin-owned Git checkout at installation/rpi5/scripts.'; return 1; }
     mode=$(stat -c %a -- "$repo") || return 1
     [[ $mode == 700 ]] || { motus_error "Protect the admin checkout: chmod 700 '$repo'"; return 1; }
-    status=$(git -C "$repo" status --porcelain --untracked-files=all -- code/scripts/rpi) || return 1
+    status=$(git -C "$repo" status --porcelain --untracked-files=all -- installation/rpi5) || return 1
     [[ -z $status ]] || { motus_error 'Admin installer files differ from Git; review and commit changes before installing.'; return 1; }
     revision=$(git -C "$repo" rev-parse --verify HEAD) || return 1
     printf '%s\n' "$revision"
@@ -125,7 +125,7 @@ motus_check_install_revision(){
         motus_error 'Kiosk Git checkout missing; complete section 2 of Master Installation Guide v039, BOOTSTRAP / ACCOUNT (§2).'; return 1; }
     [[ $admin_revision == "$kiosk_revision" ]] || {
         motus_error "Git revision mismatch: admin=$admin_revision kiosk=$kiosk_revision. Review both before continuing."; return 1; }
-    status=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" status --porcelain --untracked-files=all -- code/scripts/rpi) || return 1
+    status=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" status --porcelain --untracked-files=all -- installation/rpi5) || return 1
     [[ -z $status ]] || { motus_error 'Kiosk installer directory has uncommitted changes; review before installing.'; return 1; }
     printf 'Installer and application Git revision: %s\n' "$admin_revision"
 }

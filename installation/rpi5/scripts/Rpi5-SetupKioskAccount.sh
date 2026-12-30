@@ -88,7 +88,7 @@ fi
 sudo -H -u "$KIOSK_USER" mkdir -p -- "$KIOSK_HOME/Projects" || die 'Cannot create kiosk Projects directory.'
 sudo -H -u "$KIOSK_USER" test ! -L "$KIOSK_HOME/Projects" || die 'Kiosk Projects directory is a symlink.'
 sudo -H -u "$KIOSK_USER" mkdir -- "$APP_DIR" || die 'Cannot reserve application destination; inspect existing files.'
-sudo -H -u "$KIOSK_USER" git clone --branch main https://github.com/rschramm9/MOTUS_KIOSK.git "$APP_DIR" || die "Application clone failed. Inspect $APP_DIR and Git errors; no automatic cleanup."
+sudo -H -u "$KIOSK_USER" git clone --branch main https://github.com/rschramm9/MOTUS_KIOSK_V7.git "$APP_DIR" || die "Application clone failed. Inspect $APP_DIR and Git errors; no automatic cleanup."
 actual=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" rev-parse --verify HEAD) || die 'Cannot read application Git revision.'
 [[ $actual == "$revision" ]] || die "Git revision mismatch: admin=$revision kiosk=$actual. Main may have moved; review both checkouts before continuing."
 [[ $(sudo stat -c %u -- "$APP_DIR") == "$(id -u "$KIOSK_USER")" ]] || die 'Application checkout is not owned by kiosk account.'

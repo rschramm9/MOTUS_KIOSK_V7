@@ -6,13 +6,14 @@ import subprocess
 import zipfile
 from xml.etree import ElementTree as ET
 
-root = Path(__file__).resolve().parents[3]
-master = root/'docs/MOTUS_KIOSK_RPi5_Installation_Guide_v039.md'
+scripts = Path(__file__).resolve().parent
+docs = scripts.parent/'documentation'
+master = docs/'MOTUS_KIOSK_RPi5_Installation_Guide_v039.md'
 word = master.with_suffix('.docx')
-quick = root/'documents/4_INSTALLATION_RPI.md'
-osguide = root/'documents/3_SETUP_FOR_RPI5.md'
-maintenance = root/'documents/5_MAINTENANCE_RPI.md'
-wrapper = (root/'code/scripts/rpi/Rpi5-Install.sh').read_text()
+quick = docs/'4_INSTALLATION_RPI.md'
+osguide = docs/'3_SETUP_FOR_RPI5.md'
+maintenance = docs/'5_MAINTENANCE_RPI.md'
+wrapper = (scripts/'Rpi5-Install.sh').read_text()
 anchors = dict(re.findall(r'<a id="([a-z0-9-]+)"></a>\n#+ (.+)', master.read_text()))
 phases = ('ACCOUNT','UPDATE','UPDATE-REBOOT','PREPARE','SHINY-CHECK','ACTIVATE','DESKTOP',
           'FINAL-REBOOT','PROFILE-PATCH','ACCEPTANCE','DONE')
@@ -31,7 +32,7 @@ assert '#phase-bootstrap' in quick.read_text()
 print('PASS: actual wrapper phase outputs match v039 headings/anchors; quick-start covers every phase')
 
 # Validate all local links on new/restructured guides. Ignore external URLs (not their content).
-for doc in (master,quick,osguide,maintenance,root/'code/scripts/rpi/README.md'):
+for doc in (master,quick,osguide,maintenance,docs/'README.md'):
     for href in re.findall(r'(?<!!)\[[^\]]*\]\(([^)]+)\)',doc.read_text()):
         if re.match(r'^[a-z]+:',href): continue
         path,_,anchor=href.partition('#')

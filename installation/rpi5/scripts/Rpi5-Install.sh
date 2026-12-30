@@ -101,7 +101,7 @@ verify_activate(){
 }
 verify_desktop(){
     verify_activate &&
-    sudo cmp -s "$DIR/Rpi5-OpenKiosk.cfg" /usr/lib/OpenKiosk/openkiosk.cfg &&
+    sudo cmp -s "$DIR/../resources/Rpi5-OpenKiosk.cfg" /usr/lib/OpenKiosk/openkiosk.cfg &&
     sudo cmp -s "$DIR/Rpi5-KioskAutostart.sh" /usr/local/lib/motus-kiosk/Rpi5-KioskAutostart.sh &&
     sudo test -f /etc/motus-kiosk/startup.conf &&
     sudo grep -q 'BEGIN MOTUS v020 desktop suppression' /etc/xdg/labwc/autostart
@@ -237,7 +237,7 @@ while :; do
         confirm 'Have you observed normal full-screen startup, splash, navigation and authorized SSH access?' || wait_here
         state advance
         echo 'Use the authorized browser exit, change factory browser password before public deployment, and run the status-panel patch as the kiosk account.'
-        printf '  cd ~/Projects/MOTUS_KIOSK\n  bash code/scripts/rpi/Rpi5-PatchOpenKioskStatusPanel.sh\n'
+        printf '  cd ~/Projects/MOTUS_KIOSK\n  bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh\n'
         echo 'Relaunch OpenKiosk and verify the overlay is gone.'
         resume_hint; exit 0;;
       PROFILE-PATCH)
@@ -246,7 +246,7 @@ while :; do
         confirm 'Did you run the patch as the configured kiosk account after authenticated exit, relaunch OpenKiosk and visually verify the overlay is hidden?' || wait_here
         pgrep -u "$KIOSK_USER" -ix OpenKiosk >/dev/null || wait_here
         # This non-privileged verification uses the revision-checked kiosk checkout.
-        sudo -H -u "$KIOSK_USER" bash "$APP_DIR/code/scripts/rpi/Rpi5-PatchOpenKioskStatusPanel.sh" --verify || wait_here
+        sudo -H -u "$KIOSK_USER" bash "$APP_DIR/installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh" --verify || wait_here
         state advance;;
       ACCEPTANCE)
         heading 'Final installation checks'

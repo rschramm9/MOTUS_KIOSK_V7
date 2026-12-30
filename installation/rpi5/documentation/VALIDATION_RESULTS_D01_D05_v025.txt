@@ -1,0 +1,52 @@
+v025 D01/D05 development fixture results — December 28, 2026
+All tests isolated; real Pi not operated. Existing runtime unchanged.
+
+PASS: complete phase sequence, explicit reboot gates, cancel/retry, fail closed, identity, revision, schema and history
+PASS: atomic progress persistence; private mode, symlink and unsafe permission rejection
+PASS: password empty/mismatch retry, literal whitespace, EOF, no echoed test secret
+PASS: actual wrapper phase result/cancellation handling, postcondition failure prevents completion
+PASS: wrapper/bootstrap integration and phase reference coverage (guide v038 numbering)
+PASS: actual profile patch/read-only verify, missing/altered content, no mutation in verify mode
+
+PASS delayed startup: loading, connecting, unavailable
+PASS single instance
+PASS runtime outage then automatic recovery
+PASS healthy service invocation change
+/tmp/tmp1orcs0f_/supervisor: line 210:  1526 Killed                  "$BROWSER" 9>&-
+PASS unexpected browser exit recovery
+PASS authorized normal exit / desktop restore
+PASS: exact Wi-Fi watchdog recovery, retry, healthy/transitional state, administrative controls and invalid configuration
+PASS: isolated Wi-Fi installer Ethernet-only, active profile, retained profile, explicit UUID and invalid/ineligible profile rejection
+PASS: bash syntax (16 scripts)
+PASS: embedded Python syntax (13 blocks)
+PASS: default and alternative identity, distinct home/group, invalid input, unsafe permissions
+PASS: both LightDM transformations with alternate account and repeated application
+PASS: panel transformation, empty/partial/custom configuration and idempotence
+PASS: mocked Wi-Fi profile enumeration excludes Ethernet
+PASS: new BuildCache relative project path
+PASS: actual sparse admin and full kiosk Git clones from a local bare remote
+PASS: real Git commits; protected admin checkout; clean installer paths; matching revision; mismatch and dirty-tree rejection; unrelated local data allowed
+PASS: LightDM effective verification, stdout/stderr, whitespace, both usernames, missing/wrong/conflicting settings, failed command
+PASS: Firefox launcher generation for both homes, ESR alternative, executable bit, quick_exec and backup
+PASS: on-screen keyboard menu selector (Always Off, changed menu numbering, no unsafe fallback)
+PASS: ASCII kiosk-name boundaries and common email-format validation
+PASS: prompt retries, exact case-sensitive email confirmation, cancellation on EOF
+PASS: new three-field persistent config, legacy maintenance compatibility, strict invalid/unsafe config rejection
+PASS: named DEFAULT clone, exact AdminContact replacement, startup selection, cache copy, rerun preservation, verification, conflict and bad-template rejection
+PASS: v019 real local sparse clone, clean revision, 700 mode; wrong user/architecture, existing destination, declined approval, APT/Avahi/clone failure and changed bootstrap stop with diagnostics
+PASS: v019 full application clone stage, existing destination preservation, revision mismatch, ACL failure and clone failure
+PASS: v020 system autostart guarded transform, alternate username, preserved services, idempotence and conflict rejection
+PASS: v022 three pre-generated PNG signatures and dimensions
+PASS: Labwc wrapper syntax and installed runtime path
+PASS: XDG setup and selective assignment before cleanup; fresh/existing config, preserved custom paths, failed configuration blocks deletion; both accounts, reruns, symlink/non-directory preservation and unsafe home rejection (mock XDG CLI)
+
+PASS delayed startup: loading, connecting, unavailable
+PASS single instance
+PASS runtime outage then automatic recovery
+PASS healthy service invocation change
+/tmp/tmpukwca5js/supervisor: line 210:   177 Killed                  "$BROWSER" 9>&-
+PASS unexpected browser exit recovery
+PASS authorized normal exit / desktop restore
+
+PASS: exact Wi-Fi watchdog recovery, retry, healthy/transitional state, administrative controls and invalid configuration
+PASS: isolated Wi-Fi installer Ethernet-only, active profile, retained profile, explicit UUID and invalid/ineligible profile rejection

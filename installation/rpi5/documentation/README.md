@@ -4,29 +4,29 @@
 
 ## Installation documentation
 
-1. [Raspberry Pi OS preparation](../../../documents/3_SETUP_FOR_RPI5.md) — Raspberry Pi Imager, admin, network and SSH.
-2. [Installation quick-start](../../../documents/4_INSTALLATION_RPI.md) — primary installation sequence; use the wrapper and deliberate checkpoints.
-3. [Master installation guide v039 (Markdown)](../../../docs/MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) or [Word](../../../docs/MOTUS_KIOSK_RPi5_Installation_Guide_v039.docx) — detailed checks and troubleshooting.
+1. [Raspberry Pi OS preparation](3_SETUP_FOR_RPI5.md) — Raspberry Pi Imager, admin, network and SSH.
+2. [Installation quick-start](4_INSTALLATION_RPI.md) — primary installation sequence; use the wrapper and deliberate checkpoints.
+3. [Master installation guide v039 (Markdown)](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) or [Word](MOTUS_KIOSK_RPi5_Installation_Guide_v039.docx) — detailed checks and troubleshooting.
 
-These files are in the full repository/ZIP, not the admin sparse checkout. Open them on the installer's workstation. The wrapper prints stable phase labels, matching master section titles and troubleshooting references.
+The Raspberry Pi guides are included in the admin sparse checkout under installation/rpi5/documentation/. The wrapper prints stable phase labels, matching master section titles and troubleshooting references.
 
 ## Main commands
 
 GitHub main at a reviewed revision is the installation source. After completing and reviewing the standalone bootstrap as admin, enter the trusted installer directory:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/code/scripts/rpi"
+cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
 bash Rpi5-Install.sh
 ~~~
 
 When instructed, perform the manual check or deliberate reboot, reconnect as admin and run:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/code/scripts/rpi"
+cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
-Recorded progress: bash Rpi5-Install.sh --status. Do not use direct phase commands in addition to the wrapper. Cancelled pre-modification phases can be explicitly retried; failed/interrupted phases require review, not automatic replay. See [Appendix A7](../../../docs/MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#trouble-wrapper).
+Recorded progress: bash Rpi5-Install.sh --status. Do not use direct phase commands in addition to the wrapper. Cancelled pre-modification phases can be explicitly retried; failed/interrupted phases require review, not automatic replay. See [Appendix A7](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#trouble-wrapper).
 
 ## Source responsibilities
 
@@ -46,9 +46,7 @@ The runtime components, defaults and XDG cleanup remain as in v024. Do not run p
 
 ## Maintenance and qualification
 
-- [Pi maintenance and recovery](../../../documents/5_MAINTENANCE_RPI.md), [shared security](../../../documents/6_KIOSK_SECURITY_SHARED.md), [configuration](../../../documents/2_CONFIGURATION_GUIDE_SHARED.md).
-- [v025 integration/source instructions](../../../docs/SOURCE_UPDATE_v025.md) and [changelog](../../../docs/CHANGELOG_v025.md).
+- [Pi maintenance and recovery](5_MAINTENANCE_RPI.md), [shared security](../../../documentation/6_KIOSK_SECURITY.md), [configuration](../../../documentation/2_CONFIGURATION_GUIDE.md).
 - [v025 validation results](VALIDATION_RESULTS_v025.txt), [D01/D05 fixture record](VALIDATION_RESULTS_D01_D05_v025.txt).
-- [v023 acceptance / v024 gate](../../../docs/FINAL_ACCEPTANCE_2026-12-28.md), [final soak evidence](../../../docs/FINAL_SOAK_RESULTS_2026-12-27.md).
 
 Local fixtures are not Pi hardware acceptance. Before release perform targeted v024 verification or explicitly document that gate, a full fresh-card v025 qualification, runtime regression checks and separate user release approval. The archived v038 and earlier guides remain historical reference; do not follow their older manual phase sequences for v025.

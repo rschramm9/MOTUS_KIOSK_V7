@@ -45,15 +45,20 @@ esac''')
     run({'WIFI_PROFILE_UUID':''},'Missing Wi-Fi recovery configuration',success=False)
     print('PASS: exact Wi-Fi watchdog recovery, retry, healthy/transitional state, administrative controls and invalid configuration')
     # Use isolated destinations; substitute privileged ownership with current UID/GID only.
-    for name in ('MotusWifiRecovery.sh','motus-wifi-recovery.service','motus-wifi-recovery.timer','99-motus-wifi-powersave.conf'):
-        (t/name).write_bytes((root/name).read_bytes())
+    scripts = t/'scripts'
+    resources = t/'resources'
+    scripts.mkdir()
+    resources.mkdir()
+    (scripts/'MotusWifiRecovery.sh').write_bytes((root/'MotusWifiRecovery.sh').read_bytes())
+    for name in ('motus-wifi-recovery.service', 'motus-wifi-recovery.timer', '99-motus-wifi-powersave.conf'):
+        (resources/name).write_bytes((root.parent/'resources'/name).read_bytes())
     for name in ('etc/systemd/system','etc/NetworkManager/conf.d','usr/local/lib/motus-kiosk'):
         (t/name).mkdir(parents=True)
     mock('systemd-analyze','exit 0')
     helper=(root/'Rpi5-ConfigureWifiRecovery.sh').read_text().replace('export PATH=/usr/sbin:/usr/bin:/sbin:/bin',f'export PATH={b}:/usr/sbin:/usr/bin:/sbin:/bin').replace('$EUID == 0',f'$EUID == {os.getuid()}').replace('== 0:644',f'== {os.getuid()}:644').replace('-o root -g root',f'-o {os.getuid()} -g {os.getgid()}').replace('chown root:root',f'chown {os.getuid()}:{os.getgid()}')
     for path in ('/etc/motus-kiosk','/etc/NetworkManager/conf.d','/etc/systemd/system','/usr/local/lib/motus-kiosk'):
         helper=helper.replace(path,str(t)+path)
-    setup=t/'setup'; setup.write_text(helper)
+    setup=scripts/'setup'; setup.write_text(helper)
     conf=t/'etc/motus-kiosk/wifi-recovery.conf'
     def install(extra,args,needle,success=True):
         calls.write_text('')

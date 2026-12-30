@@ -10,7 +10,7 @@ die(){ echo "ERROR: $*" >&2; exit 1; }
 [[ $EUID == 0 ]] || die 'Run with sudo from the trusted admin checkout.'
 [[ $# == 0 || ( $# == 2 && $1 == --profile ) ]] || die 'Usage: sudo bash Rpi5-ConfigureWifiRecovery.sh [--profile UUID]'
 UUID=${2:-}
-for f in MotusWifiRecovery.sh motus-wifi-recovery.service motus-wifi-recovery.timer 99-motus-wifi-powersave.conf; do
+for f in MotusWifiRecovery.sh ../resources/motus-wifi-recovery.service ../resources/motus-wifi-recovery.timer ../resources/99-motus-wifi-powersave.conf; do
     [[ -f $DIR/$f && ! -L $DIR/$f ]] || die "Missing or unsafe installer asset: $f"
 done
 systemctl is-active --quiet NetworkManager.service || die 'NetworkManager is not running.'
@@ -35,10 +35,10 @@ if [[ -n $UUID ]]; then
     [[ $(nmcli -g connection.autoconnect connection show uuid "$UUID") == yes ]] || die 'Profile autoconnect is disabled.'
 fi
 install -d -o root -g root -m 755 /etc/motus-kiosk /etc/NetworkManager/conf.d /usr/local/lib/motus-kiosk
-install -o root -g root -m 644 "$DIR/99-motus-wifi-powersave.conf" /etc/NetworkManager/conf.d/99-motus-wifi-powersave.conf
+install -o root -g root -m 644 "$DIR/../resources/99-motus-wifi-powersave.conf" /etc/NetworkManager/conf.d/99-motus-wifi-powersave.conf
 install -o root -g root -m 755 "$DIR/MotusWifiRecovery.sh" /usr/local/lib/motus-kiosk/MotusWifiRecovery.sh
 for suffix in service timer; do
-    install -o root -g root -m 644 "$DIR/motus-wifi-recovery.$suffix" "/etc/systemd/system/motus-wifi-recovery.$suffix"
+    install -o root -g root -m 644 "$DIR/../resources/motus-wifi-recovery.$suffix" "/etc/systemd/system/motus-wifi-recovery.$suffix"
 done
 systemd-analyze verify /etc/systemd/system/motus-wifi-recovery.service /etc/systemd/system/motus-wifi-recovery.timer
 systemctl daemon-reload

@@ -9,7 +9,8 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 source "$SCRIPT_DIR/Rpi5-InstallCommon.sh"
 motus_load_config || exit 1
 motus_require_kiosk_identity || exit 1
-CFG="$SCRIPT_DIR/Rpi5-OpenKiosk.cfg"
+RESOURCE_DIR="$SCRIPT_DIR/../resources"
+CFG="$RESOURCE_DIR/Rpi5-OpenKiosk.cfg"
 DEST=/usr/lib/OpenKiosk/openkiosk.cfg
 LIGHTDM=/etc/lightdm/lightdm.conf
 
@@ -97,7 +98,7 @@ sudo grep -n '^XKB_DEFAULT_LAYOUT=us$' /etc/xdg/labwc/environment
 echo 'Configuring Labwc desktop suppression and OpenKiosk recovery...'
 RUNTIME=/usr/local/lib/motus-kiosk
 WRAPPER="$SCRIPT_DIR/Rpi5-LabwcAutostart.sh"
-for asset in Rpi5-KioskAutostart.sh Rpi5-LabwcAutostart.sh Rpi5-ConfigureAutostart.py MotusKioskLoading.png MotusKioskConnecting.png MotusKioskUnavailable.png Rpi5-Startup.conf; do
+for asset in Rpi5-KioskAutostart.sh Rpi5-LabwcAutostart.sh Rpi5-ConfigureAutostart.py ../resources/MotusKioskLoading.png ../resources/MotusKioskConnecting.png ../resources/MotusKioskUnavailable.png ../resources/Rpi5-Startup.conf; do
     [[ -f "$SCRIPT_DIR/$asset" && ! -L "$SCRIPT_DIR/$asset" ]] || fail "Missing or unsafe installer resource: $asset"
 done
 for cmd in bash flock curl logger systemctl; do
@@ -110,7 +111,7 @@ sudo test ! -L "$RUNTIME" || fail 'Unsafe runtime directory symlink.'
 sudo test ! -L "$RUNTIME/splash" || fail 'Unsafe splash directory symlink.'
 sudo install -d -o root -g root -m 755 "$RUNTIME" "$RUNTIME/splash" /etc/motus-kiosk
 if ! sudo test -e /etc/motus-kiosk/startup.conf; then
-    sudo install -o root -g root -m 644 "$SCRIPT_DIR/Rpi5-Startup.conf" /etc/motus-kiosk/startup.conf
+    sudo install -o root -g root -m 644 "$RESOURCE_DIR/Rpi5-Startup.conf" /etc/motus-kiosk/startup.conf
 fi
 sudo test ! -L /etc/motus-kiosk/startup.conf || fail 'Unsafe startup configuration symlink.'
 sudo -H -u "$KIOSK_USER" test -r /etc/motus-kiosk/startup.conf || fail 'Startup configuration unreadable.'
@@ -119,8 +120,8 @@ sudo install -o root -g root -m 755 "$SCRIPT_DIR/Rpi5-KioskAutostart.sh" "$RUNTI
 sudo cmp "$SCRIPT_DIR/Rpi5-KioskAutostart.sh" "$RUNTIME/Rpi5-KioskAutostart.sh"
 for image in MotusKioskLoading.png MotusKioskConnecting.png MotusKioskUnavailable.png; do
     sudo test ! -L "$RUNTIME/splash/$image" || fail "Unsafe splash symlink: $image"
-    sudo install -o root -g root -m 644 "$SCRIPT_DIR/$image" "$RUNTIME/splash/$image"
-    sudo cmp "$SCRIPT_DIR/$image" "$RUNTIME/splash/$image"
+    sudo install -o root -g root -m 644 "$RESOURCE_DIR/$image" "$RUNTIME/splash/$image"
+    sudo cmp "$RESOURCE_DIR/$image" "$RUNTIME/splash/$image"
     sudo -H -u "$KIOSK_USER" test -r "$RUNTIME/splash/$image"
 done
 sudo -H -u "$KIOSK_USER" test -x "$RUNTIME/Rpi5-KioskAutostart.sh"
@@ -379,4 +380,4 @@ printf 'Reboot the Raspberry Pi and test that MOTUS_KIOSK automatically starts.\
 printf 'Verify that OpenKiosk displays the %s application on port 8081.\n' "$KIOSK_NAME"
 printf 'If you cannot reboot locally, use an admin SSH session.\n'
 printf '  sudo reboot\n'
-printf 'After the first successful OpenKiosk startup, use its authenticated exit and run bash code/scripts/rpi/Rpi5-PatchOpenKioskStatusPanel.sh from the project root as %s (not root).\n' "$KIOSK_USER"
+printf 'After the first successful OpenKiosk startup, use its authenticated exit and run bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh from the project root as %s (not root).\n' "$KIOSK_USER"

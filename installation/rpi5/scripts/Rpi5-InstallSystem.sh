@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MOTUS_KIOSK Raspberry Pi OS Trixie installer — v025 development
-# Run from the admin-owned Git checkout, code/scripts/rpi: bash Rpi5-InstallSystem.sh update|prepare|activate
+# Run from the admin-owned Git checkout, installation/rpi5/scripts: bash Rpi5-InstallSystem.sh update|prepare|activate
 set -Eeuo pipefail
 
 MODE=${1:-}
@@ -168,7 +168,7 @@ update(){
     echo 'Reboot and resume only as directed by the installation wrapper.'
   else
     echo 'NEXT: sudo reboot; reconnect as admin; then:'
-    echo 'cd "$HOME/Projects/MOTUS_KIOSK/code/scripts/rpi" && bash Rpi5-InstallSystem.sh prepare'
+    echo 'cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts" && bash Rpi5-InstallSystem.sh prepare'
   fi
 }
 
@@ -561,7 +561,7 @@ PY
   if [[ ${MOTUS_INSTALL_COORDINATED:-0} == 1 ]]; then
     echo 'Return to the installation wrapper. Do not reboot until desktop setup completes.'
   else
-    echo 'NEXT: Without rebooting, run bash Rpi5-InstallDesktop.sh as admin from the trusted Git installer directory (code/scripts/rpi).'
+    echo 'NEXT: Without rebooting, run bash Rpi5-InstallDesktop.sh as admin from the trusted Git installer directory (installation/rpi5/scripts).'
   fi
   echo 'This programs OpenKiosk and Labwc autostart; reboot only after it completes.'
 }
