@@ -15,7 +15,7 @@ for f in files:
   compile(body,str(f)+':'+str(i+1),'exec'); blocks.append((f.name,body))
 print(f'PASS: embedded Python syntax ({len(blocks)} blocks)')
 with tempfile.TemporaryDirectory() as t:
- t=pathlib.Path(t); cfg=t/'motus-kiosk'; cfg.mkdir(); conf=cfg/'install.conf'; conf.write_text('KIOSK_USER=FIELD_KIOSK\n'); conf.chmod(0o644)
+ t=pathlib.Path(t); cfg=t/'motus-kiosk'; cfg.mkdir(); cfg.chmod(0o755); conf=cfg/'install.conf'; conf.write_text('KIOSK_USER=FIELD_KIOSK\n'); conf.chmod(0o644)
  helper=t/'helper.sh'; helper.write_text((root/'Rpi5-InstallCommon.sh').read_text().replace('/etc/motus-kiosk',str(cfg)).replace('[[ $owner == 0',f'[[ $owner == {os.getuid()}'))
  mock='''getent(){ case "$2" in FIELD_KIOSK) echo 'FIELD_KIOSK:x:1200:1234::/srv/kiosks/field:/bin/bash';; MOTUS_USER) echo 'MOTUS_USER:x:1001:1001::/home/MOTUS_USER:/bin/bash';; admin) echo 'admin:x:1000:1000::/home/admin:/bin/bash';; *) return 2;; esac; }; id(){ [[ $1 == -gn ]] && { [[ $2 == FIELD_KIOSK ]] && echo fieldgroup || echo MOTUS_USER; }; };'''
  cmd=f'source "{helper}"; {mock} motus_load_config && printf "%s|%s|%s|%s\\n" "$KIOSK_USER" "$KIOSK_HOME" "$KIOSK_GROUP" "$APP_DIR"'
@@ -145,7 +145,7 @@ assert p.returncode==0 and p.stdout.count('Invalid kiosk name')==2 and 'Invalid 
 assert bash_test('motus_prompt_kiosk_identity',stdin='FINLEY\n').returncode!=0
 print('PASS: prompt retries, exact case-sensitive email confirmation, cancellation on EOF')
 with tempfile.TemporaryDirectory() as t:
- t=pathlib.Path(t); cfg=t/'motus-kiosk'; cfg.mkdir(); conf=cfg/'install.conf'; conf.touch(); conf.chmod(0o644)
+ t=pathlib.Path(t); cfg=t/'motus-kiosk'; cfg.mkdir(); cfg.chmod(0o755); conf=cfg/'install.conf'; conf.touch(); conf.chmod(0o644)
  local_helper=t/'helper.sh'; local_helper.write_text(helper.read_text().replace('/etc/motus-kiosk',str(cfg)).replace('[[ $owner == 0',f'[[ $owner == {os.getuid()}'))
  def load(contents,require=True):
   conf.write_text(contents)
