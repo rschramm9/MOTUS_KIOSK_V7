@@ -94,7 +94,7 @@ Please read BOTH the included LICENSE file and LICENSE_ADDITIONAL_PERMISSIONS.  
 
 I now *strongly* recommend using Raspberry Pi 5. It is low cost, much easier to install and configure, and more stable the Microsoft Windows OS (which is getting more and more difficult to maintain and secure)
 
-I have quite successfully built and run the application in full kiosk mode on low-end Intel NUC PC computers with Window 10 Pro or Windows 11 Pro pre-installed. These are easily purchased used on eBay for as little as $100.  Avoid any Windows 'Home Edition' versions. 
+I have quite successfully built and run the application in full kiosk mode on low-end Intel NUC PC computers with Window 10 Pro or Windows 11 Pro pre-installed. Avoid any Windows 'Home Edition' versions. 
 
 I have also built and run the application on Apple Mac OSX (but not as a locked down kiosk).
 
@@ -106,7 +106,6 @@ These are the Windows machines I have used:
 - Raspberry Pi 5 with 8Gb memory and 32Gb SD card( -new $180 (plus ~$50 for case, power supply, sd card and mini-hdmi cable)
 - As of Winter 2026 it looks several PC options are available new online in the $400-$500 dollar range however prices appear to fluctuate due to tarifs.
   
-
 The touchscreen I use is : Dell 24 Touchscreen Model P2424HT (Dell.com ~$450).
 Also the Viewsonic TD2760 which is a somewhat larger screen (27") at $530 new (found for much less on the used/ebay market)
 
