@@ -1,3 +1,14 @@
+**7.0.0 29-Dec-2026 - Major Update**
+
+This is a major update from V6.x that adds Raspberry Pi 5 support.  The prior V6.x version exists in a separate repository but users are encouraged to migrate to V7.x to take advantage of any new features that may be added in the future. 
+
+- Version 7 is cloned from version 6.3.11
+- Version 7 is now considered the active MOTUS_KIOSK project and continue to be enhanced.
+- Version 6 will only receive critical bug fixes as they are discovered so version 6 will eventually diverge from version 7
+- The code, scripts and documentation directories were restructured to separate Windows and RPi
+installation scripts and docs.
+- Created installation scripts for RPi
+
 **6.3.11 29-Dec-2026**
 During recent extended motus.org server maintenance downtime, motus queries returned
 HTTP 503 (Service Unavailable), exposing several weaknesses in HTTP response handling
