@@ -92,15 +92,18 @@ Please read BOTH the included LICENSE file and LICENSE_ADDITIONAL_PERMISSIONS.  
 
 ### Hardware & Software Requirements
 
+I now *strongly* recommend using Raspberry Pi 5. It is low cost, much easier to install and configure, and more stable the Microsoft Windows OS (which is getting more and more difficult to maintain and secure)
+
 I have quite successfully built and run the application in full kiosk mode on low-end Intel NUC PC computers with Window 10 Pro or Windows 11 Pro pre-installed. These are easily purchased used on eBay for as little as $100.  Avoid any Windows 'Home Edition' versions. 
 
 I have also built and run the application on Apple Mac OSX (but not as a locked down kiosk).
 
-These are the machines I have used:
+These are the Windows machines I have used:
+- Look for a 64-bit processor such as intel i5 or i7.
 - GEEKOM Mini PC Mini IT11, 11th Intel i7-11390H (Up to 5.00 GHz), 16GB DDR4 RAM 512GB M.2 SSD, Windows 11 Pro Mini NUC PC, Purchased new in 2026 for $400 on Amazon.
-- NUC6CAY Celeron J3455 Processor 1.5Ghz 8GB Ram 120GB SSD w/wifi and Windows10 Pro (eBay $100) 
 - NUC7i5BNH MiniPC QuadCore i5-78260U 8Gb w/128Gb SSD w/wifi and  Windows 11 Pro. (eBay $185)
 - Apple Macbook Pro (circa 2018) 2.9 Ghz Intel core i9  32Gb w/macOS  12.6  (my development system)
+- Raspberry Pi 5 with 8Gb memory and 32Gb SD card( -new $180 (plus ~$50 for case, power supply, sd card and mini-hdmi cable)
 - As of Winter 2026 it looks several PC options are available new online in the $400-$500 dollar range however prices appear to fluctuate due to tarifs.
   
 
@@ -109,7 +112,7 @@ Also the Viewsonic TD2760 which is a somewhat larger screen (27") at $530 new (f
 
 USB Keyboard and Mouse
 
-I *strongly* recommend Windows-11 PRO edition.  Home Edition works too but with some additional headaches getting set up.
+If using windows I *strongly* recommend Windows-11 PRO edition.  Home Edition works too but with some additional headaches getting set up.
 
 ### Where to Start?
 
