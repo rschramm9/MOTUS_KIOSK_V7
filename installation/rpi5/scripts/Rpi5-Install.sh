@@ -15,7 +15,7 @@ case "$mode" in start|--resume|--status) ;; *) die 'Usage: bash Rpi5-Install.sh 
 source "$DIR/Rpi5-InstallCommon.sh"
 revision=$(motus_admin_checkout_revision "$DIR") || exit 1
 [[ $revision =~ ^[0-9a-f]{40}$ ]] || die 'Invalid approved revision.'
-[[ $(git -C "$DIR" remote get-url origin) == https://github.com/rschramm9/MOTUS_KIOSK.git ]] || die 'Unexpected installer origin.'
+[[ $(git -C "$DIR" remote get-url origin) == https://github.com/rschramm9/MOTUS_KIOSK_V7.git ]] || die 'Unexpected installer origin.'
 [[ $(git -C "$DIR" status --porcelain --untracked-files=all) == '' ]] || die 'Installer checkout is not clean.'
 [[ -f "$DIR/Rpi5-InstallState.py" && ! -L "$DIR/Rpi5-InstallState.py" && -O "$DIR/Rpi5-InstallState.py" ]] || die 'Unsafe state helper.'
 sudo -v
