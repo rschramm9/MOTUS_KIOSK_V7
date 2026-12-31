@@ -4,18 +4,28 @@ setlocal EnableDelayedExpansion
 REM -----------------------------------------------------------------------
 REM   MOTUS_MSWINDOWS_BUILDCACHE.bat
 REM   Version 2.0  23-Dec-2025
-REM   Version 2.1  31-Dec_2026 Update SCRIPTS_PATH to MOTUS_KIOSK_V7
-REM
-REM   A Windows .bat file to run Rscript.
-REM
-REM   Usage: MOTUS_MSWINDOWS_BUILDCACHE.bat
-REM  
-REM   Configure this script to be run manually in a cmd.exe window
-REM   or run it nightly by the Windows task manager
+REM   Version 2.1  31-Dec_2026 Take SCRIPTS_PATH from a command line argument
 REM
 REM   Runs the BuildCache.R script that walks receivers in the user's
 REM   kiosk.cfg file and creates a cached dataset for tag detections at
 REM   receivers so the kiosk gui can be more responsive
+REM
+REM   Usage:  MOTUS_MSWINDOWS_BUILDCACHE.bat "<MOTUS_KIOSK_installation_path>"
+REM
+REM   Argument 1: Full path to the MOTUS_KIOSK installation directory.
+REM               This argument is required.
+REM               Enclose the path in double quotes.
+REM
+REM    Example:
+REM    MOTUS_MSWINDOWS_BUILDCACHE.bat "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
+REM  
+REM   Configure this script to be run manually in a cmd.exe window
+REM   or run it nightly by the Windows task manager
+REM
+REM   When configuring Windows Task Scheduler, specify the installation
+REM   path in the "Add arguments (optional)" field.
+REM
+
 REM -----------------------------------------------------------------------
 
 REM  You must customize this script with names and paths specific to
@@ -25,8 +35,20 @@ REM -----------------------------------------------------------------------
 REM --- You can overide the following items for non-standard configurations.
 REM -----------------------------------------------------------------------
 
-REM --- set this is to where you installed the MOTUS_KIOSK project
-set "SCRIPTS_PATH=C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
+
+REM --- Obtain the MOTUS_KIOSK installation path from argument 1
+set "SCRIPTS_PATH=%~1"
+
+if not defined SCRIPTS_PATH (
+    echo ERROR: MOTUS_KIOSK installation path not specified.
+    exit /b 1
+)
+
+if not exist "%SCRIPTS_PATH%\." (
+    echo ERROR: MOTUS_KIOSK installation directory not found.
+    exit /b 1
+)
+
 
 REM --- set the script to run relative to the SCRIPTS_PATH setting above
 set "RSCRIPT_FILE=code\modules\BuildCache.R"
