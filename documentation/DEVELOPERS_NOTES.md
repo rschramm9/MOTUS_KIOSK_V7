@@ -9,7 +9,7 @@ This document is a collection of notes, ramblings, code snippets, problems encou
 
 * Owner/Originator:  Richard Schramm - schramm.r@gmail.com
 
-### 1.0 Initial Requirements ###
+### 1.0 Original Requirements ###
 
 * R-1) A dashboard application that runs in the public area of the Nature Center as a dedicated full-screen kiosk.
 * R-2) Presents bird flight data in tabular and graphic (maps)
