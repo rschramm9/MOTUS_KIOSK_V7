@@ -9,7 +9,7 @@ This document is a collection of notes, ramblings, code snippets, problems encou
 
 * Owner/Originator:  Richard Schramm - schramm.r@gmail.com
 
-### General Requirements ###
+### 1.0 Initial Requirements ###
 
 * R-1) A dashboard application that runs in the public area of the Nature Center as a dedicated full-screen kiosk.
 * R-2) Presents bird flight data in tabular and graphic (maps)
@@ -20,7 +20,9 @@ This document is a collection of notes, ramblings, code snippets, problems encou
 * R-7) Prohibit users from 'browsing' to any other websites, pages, URLs etc
 * R-8) System returns to kiosk homepage and known defaults after some timeout
 * R-9) Support multi-language user interface
-* R-10) Support for Windows OS so computer can be used for other special purposes (e.g. Powerpoint presentations by Nature Center staff).
+* R-10) Support for Windows OS so computer can be used for other special purposes (e.g. Powerpoint presentations by Nature Center staff). 
+  * R-10) REVISED:  Drop requiement for computer to be used for other tasks. 
+  * R-10) ADDED:  Support for Raspberry Pi highly desirable
 * R-11) Support for development on Mac OSX as my personally preferred home system. 
 * R-12) An 'escape' from kiosk mode that allows an administrator to attach kybd/mouse and access the OS as a privileged user.
 * R-13) Optional access for Nature Center staff to do powerpoint presentations etc (with kbd/mouse)
@@ -34,21 +36,74 @@ The design goal for Ankeny is to present a very friendly touchscreen UI with no 
 
 So when considering adding new 'features', simplicity in the human interface is our priority.
 
-### Approach ###
 
-The 'system' can be broken into sub-topic areas.
-* The operating system
-* The kiosk system that 'hosts' the application
-* The programing/language environment that the application runs in.
-* The application that runs inside the kiosk to render the user interface and obtains
- the data from motus.org
-* The development environment.
 
-### Implementation Specifics ###
+### 2.0 - System Design Overview
+
+The 'kiosk system' can be viewed as built on these .
+
+-   The operating system
+-   The kiosk is a container (special kind of web browser) that 'hosts' the web application (OpenKiosk)
+-   The programing language and development environment that the application runs in (R, and R-Studio)
+-   The web application that runs inside the kiosk window to render the user interface and obtain the data from motus.org ('the code and supporting files')
+-   The motus.org remote data server.
+
+![KioskArchitectureRev2](/Users/rich/Projects/MOTUS_KIOSK_V7/documentation/images/BUILDING_KioskArchitectureRev2.png)
+
 ##### Operating System
-Windows OS was selected as it meets requirements R-10 and R-14.
 
-Nothing precludes you from choosing a different operation system. I have developed and run everything quite well on Mac OSX.  It should also be able to be run on small generic linux machines although I have not attempted to verify. 
+MS Windows,  Raspberry Pi or Apple OSX as described in Section 1.0 
+
+##### The programming/language environment
+
+The Motus developers work in the R programing language. R-Studio provides a rich development environment and also integrates with the R package "Shiny" - which is what the actual web app (dashboard) has been developed in.
+
+##### The OpenKiosk
+
+The OpenKiosk is a basically a specialized web browser with configurable restrictions that will connect to our web application (via an http connect to a port on a web server).
+
+See: <https://openkiosk.mozdevgroup.com>
+
+There are many other ways to display the application including 1) running it in R and RStudio  2) view it in a standard Chrome or Firefox browser or 3) 'pushing' the web app to remote web server for access by the www 
+
+> [!IMPORTANT]
+> *It is important to recognize this distinction between the Shiny dashboard web application and the kiosk behavior being provided by OpenKiosk.*
+
+##### Motus.org
+
+The Motus Collaboration Policy (<https://motus.org/policy/>) specifies we should only provide data from the public "Basic open-access dataset". That dataset is the coarse "summary-level detection information".
+
+All of the desired tagged bird detection information is available via simple http requests to the public motus.org servers.
+
+##### The Application
+
+The application is built in R-Studio using the R package "Shiny" (see: <https://shiny.rstudio.com/>) Shiny is an R package that makes it easy to build interactive web apps straight from R. You can host standalone apps on a webpage or build dashboards. When run on the local machine from a cmd line it will start a 'shiny server' on a local machine URL that you can point your browser to.
+
+##### Git and Github
+
+The entire project in maintained and publically available on a source code repository called github. 
+
+Since you are viewing this document you likely have likely already visited the project repository at https://github.com/rschramm9/MOTUS_KIOSK_V7
+
+You can use 'git' commands in a terminal window to 
+
+- make a local copy of the project (clone)  on your target computer.
+- perodically 'pull' changes from the repository to apply any updates or bug fixes. 
+
+
+
+### 3.0 - Implementation Specifics ###
+
+##### Operating System
+
+**Raspberry Pi 5:**  A low cost computer 64-bit linux computer (~$200). It's linux operating system is much easier to install and configure as well as being more stable over the long term.   A lot of effort has been put in to automating the kiosk installation.
+
+**Microsoft Windows:** is supported on Intel and AMD 64-bit processors and has been acceptably stable once installed. However I find it is becomming more and more difficult to maintain and secure.  It is constanly evolving with frequent updates adding more unnecessary AI, social media 'features', configurations an personalization settings.  This mainly affects installation because it’s difficult to document every possible kiosk installation and setup given all the variants. *It may require some persistance and research on your part if things dont appear exactly as described in the kiosk installation instructions.* 
+
+**Apple OSX:**  Is supported as an R and RStudio application ONLY. **No OSX kiosk mode is available**.  
+
+
+Nothing precludes you from choosing a different operation system. I have developed and run everything quite well on Mac OSX.  
 
 NOTE: A significant amount of sysadmin level setup is needed with Windows-10 to get the kiosk app fully up and running smoothly. Including user account creation, directory creation, registry edits and group policy management , taskManager job setups, timeout and screen-saver behaviours, installing git, R and other 3rd party tools and packages etc.  It may sound duanting but it is sort of a one-time thing you can hopefully farm-out to someone who has familiarity with doing those kinds of things perhaps in a small office environment. All of this Windows-specific setup will be documented separately - hopefully with enough detail that a somewhat courageous intermediate windows user can follow..
 
@@ -99,9 +154,7 @@ It is important to recognize the distinction between the Shiny dashboard applica
 
 There is a complete seperation of concerns... there are many ways to run and display the dashboard content - its just an app on an http server.  One of the ways to display the content and interact with it is via OpenKiosk. OpenKiosk is the tool I have chosen to to host the dashboard in a very locked-down fashion.  
 
-
-
-### Understanding the Kiosk Dashboard structure  ###
+### 4.0 - Understanding the Kiosk Dashboard Project Structure  ###
 
 This app's structure utilizes techniques for creating a multilanguage
 and modularized app as described by Eduard Parsadanyan in his article at: 
@@ -137,32 +190,14 @@ All of the files needed from the modules directory  are ‘sourced ‘into the R
 in global.R at startup.
 
 
-### TODO List  ###
 
-* Flight path
-The flight path data needs to be filtered to remove wild points... impossible flight path etc.
-not sure of the best algorithm to use.
-* Add a 'species' tab to the data panel to provide 'natural history' info/photo about
-the animal detected? Info and photos probably have copyright issues to address. Possibly need a
-local database or CSV file to query based on the common 'species name' to something more rigourous
-
-### R Package Install issues
-
-
+### Appendix 1 - Troubleshooting early R Package Install issues circa 2022.
 
 https://cran.r-project.org/doc/manuals/R-admin.html#Managing-libraries
 
 and https://stackoverflow.com/questions/10818903/r-install-package-globally
 
 And: https://stackoverflow.com/questions/24387660/how-to-change-libpaths-permanently-in-r
-
-
-
-
-
-
-
-
 
 Sometimes package xxxx installs hang with message such as:
 
@@ -185,8 +220,6 @@ install.packages('xxxx', dependencies = TRUE, repos='http://cran.rstudio.com/')
 which is good. Most packages are not "stand-alone", they use other packages too, called dependencies. Because you used the default `dependencies = TRUE`, all the dependencies (and their dependencies) were also installed.
 
 You can look at the CRAN page for `readr`: [https://CRAN.R-project.org/package=readr](https://cran.r-project.org/package=readr) to see its dependencies (anything in the "Depends" or "Imports" fields is required). And of course you need the dependencies of those dependencies, etc. Now that `readr` is installed along with its dependencies, you can run `library(readr)` to load it.
-
- 
 
 Leaflet.extras2 packages failing to load issue - 12Nov-22
 
@@ -222,7 +255,7 @@ library(updateR)
 updateR(admin_password = 'Admin user password')
 ```
 
-THe above failed on my MacBook - library(updateR) couldnt find updateR 
+The above failed on my MacBook - library(updateR) couldnt find updateR 
 
 see also:: http://www.andreacirillo.com/2018/03/10/updater-package-update-r-version-with-a-function-on-mac-osx/
 

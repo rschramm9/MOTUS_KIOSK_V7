@@ -36,67 +36,17 @@ The kiosk installation path if very different depending on which computer and op
 **Apple OSX:**  Is supported as an R and RStudio application ONLY. **No OSX kiosk mode is available**.  
 
 
+### 4.0 Where to go next?
 
-### 4.0 - A Brief Description of "The System"
-
-The 'kiosk system' can be viewed as built on these .
-
--   The operating system
--   The kiosk is a container (special kind of web browser) that 'hosts' the web application (OpenKiosk)
--   The programing language and development environment that the application runs in (R, and R-Studio)
--   The web application that runs inside the kiosk window to render the user interface and obtain the data from motus.org ('the code and supporting files')
--   The motus.org remote data server.
-
-![KioskArchitectureRev2](./images/BUILDING_KioskArchitectureRev2.png)
-
-##### Operating System
-
-MS Windows,  Raspberry Pi or Apple OSX as described in Section 1.0 
-
-##### The programming/language environment
-
-The Motus developers work in the R programing language. R-Studio provides a rich development environment and also integrates with the R package "Shiny" - which is what the actual web app (dashboard) has been developed in.
-
-##### The OpenKiosk
-
-The OpenKiosk is a basically a specialized web browser with configurable restrictions that will connect to our web application (via an http connect to a port on a web server).
-
-See: <https://openkiosk.mozdevgroup.com>
-
-There are many other ways to display the application including 1) running it in R and RStudio  2) view it in a standard Chrome or Firefox browser or 3) 'pushing' the web app to remote web server for access by the www 
-> [!IMPORTANT]
-*It is important to recognize this distinction between the Shiny dashboard web application and the kiosk behavior being provided by OpenKiosk.*
-
-##### Motus.org
-
-The Motus Collaboration Policy (<https://motus.org/policy/>) specifies we should only provide data from the public "Basic open-access dataset". That dataset is the coarse "summary-level detection information".
-
-All of the desired tagged bird detection information is available via simple http requests to the public motus.org servers.
-
-##### The Application
-
-The application is built in R-Studio using the R package "Shiny" (see: <https://shiny.rstudio.com/>) Shiny is an R package that makes it easy to build interactive web apps straight from R. You can host standalone apps on a webpage or build dashboards. When run on the local machine from a cmd line it will start a 'shiny server' on a local machine URL that you can point your browser to.
-
-##### Git and Github
-
-The entire project in maintained and publically available on a source code repository called github. 
-
-Since you are viewing this document you likely have likely already visited the project repository at https://github.com/rschramm9/MOTUS_KIOSK_V7
-
-You can use 'git' commands in a terminal window to 
-
-- make a local copy of the project (clone)  on your target computer.
-- perodically 'pull' changes from the repository to apply any updates or bug fixes. 
-
-
-###  5.0 Where to go next?
-
--   For installing on RPi5 navigate to the top level:   installations/rpi/documentation folder
--   For installing on MSwindows navigate to the top level:  installations/windows/documentation folder
--   For installing on Apple OSX (documents not available yet )
--   For for configuring your kiosk navigate to the top level: documentation/Configuration_Guide.md
--   For understanding kiosk security navigate to the top level: documentation/Kiosk_Security
--   For tips & tricks about maintaining your kiosk
--   For the license and motus collaboration policies
--   For misc. 
+| Task | Destination |
+| --- | --- |
+| Install on Raspberry Pi 5 | `installations/rpi/documentation/` |
+| Install on Windows | `installations/windows/documentation/` |
+| Install on macOS | Documentation pending |
+| Customize your kiosk | `documentation/Customization_Guide.md` |
+| Configure your kiosk | `documentation/Configuration_Guide.md` |
+| Review kiosk security considerations | `documentation/Kiosk_Security` |
+| Read the license and Motus Collaboration Policies | — |
+| Find kiosk maintenance tips and tricks | — |
+| Find miscellaneous resources | — |
 

@@ -14,9 +14,9 @@ A single kiosk can monitor one or many receivers. Users select which receiver to
 
 A single kiosk can have multiple kiosk.cfg files - e.g. one for the local computer running a locked down display and another for a web deployed version for the same kiosk app. 
 
-- Where your current kiosk.cfg file is, Just a copy with a different name.  
+- Naavigate to where your current kiosk.cfg file is, Just a copy it and give it a different name.  
 - Modify it as needed
-- Edit the startup.cfg file to point to the second file.
+- Edit the top-level startup.cfg file to point to the new .cfg file
 
 ### 3.0 - Manage Multiple Kiosks
 
@@ -46,24 +46,20 @@ In case you detect a tags at your local receiver, and the flight map of those ta
 
 ### 5.0 - Suspect Detections Filter
 
-Starting with MOTUS_KIOSK Version 5.1.0  I have introduced an experimental attempt at filtering wild point "suspect" detection data. This feature can be turned on by setting the kiosk.cfg parameter EnableSuspectDetectionFilter to 1.  Enabling this feature currently places a checkbox on the ReceiverDetections panel so the user can toggle it on and off to see the filter effect. Disabling this feature hides the checkbox and bypasses all filtering logic.  
+~~Starting with MOTUS_KIOSK Version 5.1.0  I have introduced an experimental attempt at filtering wild point "suspect" detection data. This feature can be turned on by setting the kiosk.cfg parameter EnableSuspectDetectionFilter to 1.  Enabling this feature currently places a checkbox on the ReceiverDetections panel so the user can toggle it on and off to see the filter effect. Disabling this feature hides the checkbox and bypasses all filtering logic.~~  
 
-Another kiosk.cfg parameter "VelocitySuspectMetersPerSecond" parameter is currently used as the upper limit to bird's horizontal flight velocity.
+~~Another kiosk.cfg parameter "VelocitySuspectMetersPerSecond" parameter is currently used as the upper limit to bird's horizontal flight velocity.~~
 
 ```
 EnableSuspectDetectionFilter=1
 VelocitySuspectMetersPerSecond=55
 ```
 
-Currently the algorithm is very unsophisticated and will hopefully be subject to improvements in future releases.    
+~~Currently the algorithm is very unsophisticated and will hopefully be subject to improvements in future releases.~~  
+
+Suspect detections filter was depercated in Version 6 and removed in Version 7  
 
 
-
-### 6.0 - How to Cleanup Log Files
-
-When running as a Windows locked down kiosk that is started at boot. - log messages get written to a file in the The app writes console messages to a log file in the MOTUS_KIOSK/kiosks/*kioskname*/logs folder.
-
-Useful for debugging but may need a yearly cleanup to recover space
 
 ### 7.0 - How to Cleanup Data Cache
 
@@ -83,15 +79,27 @@ A downside to this is that this technique is it results in a burst of data reque
 
 ***WARNING: Over-use of BuildCache may result in restrictions or a block placed on your kiosk's access to data.***  
 
-The script BuildCache.R in the main MOTUS_KIOSK project.  It can be made to run from a Windows batch file that is started nightly via the **Windows Task Scheduler**.  (Similar to how the kiosk server is started at boot.)
+BuildCache setup is different between MSWindows and linux variants such as Raspberry Pi 5
+
+
+
+### 8.1 - Linux/ RaspberryPi- 5  BuildCache SETUP
+
+The script BuildCache.R in the main MOTUS_KIOSK project, in the code/modules subdirectory.  It can be made to run from the linux 'cron' service.
 
 **8.1** - Login as administrator Admin
 
-**8.2** - If you followed the standard installation instructions using user=MOTUS_USER and installation directory then skip to section 8.3.
+### 8.2 - WINDOWS  BuildCache SETUP
+
+The script BuildCache.R in the main MOTUS_KIOSK project.  It can be made to run from a Windows batch file that is started nightly via the **Windows Task Scheduler**.  (Similar to how the kiosk server is started at boot on windows.)
+
+**8.1** - Login as administrator Admin
+
+**8.2** - If you followed the standard installation instructions using user=MOTUS_USER and installation directory then skip to section 
 
 If you used a non-standard username or project installation path you may need to edit a couple of parameters at the top of MOTUS_MSWINDOWS_BUILDCACHE.bat script located in the MOTUS_KIOSK\code sub-directory where you installed the project,
 
-~~**8.2** - ~**THIS BLOCK APPLIES TO LEGACY VERSIONS V6.2.7 and older**~~
+**8.3 - THIS BLOCK APPLIES TO LEGACY MSWINDOWS VERSIONS V6.2.7 and older**~~
 
 ~~First we need to make a couple of edits a command .bat file to set the path to the installed version of the R language, the user account to run as, and a path to a directory for log files etc~~
 
