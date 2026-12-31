@@ -28,8 +28,9 @@ REM
 
 REM -----------------------------------------------------------------------
 
-REM  You must customize this script with names and paths specific to
-REM  your kiosk if you have a non-standard installation 
+REM  The MOTUS_KIOSK installation path must be provided as a
+REM  command-line argument (see Usage above) . The optional settings below can be
+REM  customized for non-standard installations.
 
 REM -----------------------------------------------------------------------
 REM --- You can overide the following items for non-standard configurations.
