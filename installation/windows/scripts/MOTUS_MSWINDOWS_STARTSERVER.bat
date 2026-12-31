@@ -30,10 +30,6 @@ REM
 REM   Configure this script to be run manually in a cmd.exe window
 REM   or run it at computer startup by the Windows Task Scheduler
 REM
-REM   When configuring Windows Task Scheduler, specify the installation
-REM   path in the "Add arguments (optional)" field.
-REM
-
 REM -----------------------------------------------------------------------
 
 REM  The MOTUS_KIOSK installation path must be provided as a
@@ -173,7 +169,7 @@ REM -----------------------------------------------------------------------
 REM ---  R.exe  SETUP AND TESTS ------
 REM -----------------------------------------------------------------------
 
-REM --- Set the path to R were we will find Rscript.exe
+REM --- Set the path to R were we will find R.exe
 REM --- Get R_HOME from registry (use the 64-bit view explicitly)
 
 %DEBUG_ECHO%  Get path to R from the Registry
@@ -192,7 +188,7 @@ if exist "%R_HOME%\bin\x64\R.exe" set "R_EXE=%R_HOME%\bin\x64\R.exe"
 
 %DEBUG_ECHO% R_EXE=[%R_EXE%]
 
-%DEBUG_ECHO%  Checking for Rscript.exe: "%R_EXE%"
+%DEBUG_ECHO%  Checking for R.exe: "%R_EXE%"
 if not exist "%R_EXE%" (
   echo ERROR: R.exe not found at that path.
   echo Listing "%R_HOME%\bin" if it exists:
@@ -201,7 +197,7 @@ if not exist "%R_EXE%" (
 ) else ( %DEBUG_ECHO% R_EXE exists.)
 
 %DEBUG_ECHO% Testing to see if R is runnable directly:
-"%R_HOME%\bin\R.exe" --version
+"%R_EXE%" --version
 if errorlevel 1 (
   echo ERROR: R failed to run
   exit /b 1
@@ -219,7 +215,7 @@ set "LINUX_SCRIPTS_PATH=%SCRIPTS_PATH:\=/%"
 echo Starting the server now on localhost port %PORT_NUMBER%
 cmd /c ""%R_EXE%" -e "shiny::runApp('%LINUX_SCRIPTS_PATH%',port=%PORT_NUMBER%)"" > "%LOG_FILE%" 2>&1
 
-REM Capture exit code immediately after Rscript
+REM Capture exit code immediately after R.exe
 set "RC=%ERRORLEVEL%"
 
 if not "%RC%"=="0" (
@@ -227,8 +223,8 @@ if not "%RC%"=="0" (
     >> "%LOG_FILE%" echo ERROR: R script execution failed. Exit code %RC%
     exit /b %RC%
 ) else (
-    echo SUCCESS: Rscript executed successfully.
-    >> "%LOG_FILE%" echo SUCCESS: Rscript executed successfully. Exit code %RC%
+    echo SUCCESS: R executed successfully.
+    >> "%LOG_FILE%" echo SUCCESS: R executed successfully. Exit code %RC%
     exit /b 0
 )
 
