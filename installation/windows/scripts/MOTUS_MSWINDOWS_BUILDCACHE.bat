@@ -262,7 +262,13 @@ REM -----------------------------------------------------------------------
 
 REM --- R assumes this is the top-level directory and all files that your Rscript 
 REM --- calls are relative to it. So we cd to it the execute R
-cd "%SCRIPTS_PATH%"
+REM --- The /d below allows Windows to change both the current drive and directory
+cd /d "%SCRIPTS_PATH%"
+
+if errorlevel 1 (
+    echo ERROR: Unable to change to the MOTUS_KIOSK installation directory.
+    exit /b 1
+)
 
 REM --- make the call
 echo Running the Rscript now.
