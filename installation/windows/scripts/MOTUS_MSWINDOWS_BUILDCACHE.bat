@@ -4,7 +4,7 @@ setlocal EnableDelayedExpansion
 REM -----------------------------------------------------------------------
 REM   MOTUS_MSWINDOWS_BUILDCACHE.bat
 REM   Version 2.0  23-Dec-2025
-REM   Version 2.1  31-Dec_2026 Take SCRIPTS_PATH from a command line argument
+REM   Version 2.1  31-Dec-2026 Take SCRIPTS_PATH from a command line argument
 REM
 REM   Runs the BuildCache.R script that walks receivers in the user's
 REM   kiosk.cfg file and creates a cached dataset for tag detections at
@@ -20,7 +20,7 @@ REM    Example:
 REM    MOTUS_MSWINDOWS_BUILDCACHE.bat "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
 REM  
 REM   Configure this script to be run manually in a cmd.exe window
-REM   or run it nightly by the Windows task manager
+REM   or run it nightly by the Windows Task Scheduler
 REM
 REM   When configuring Windows Task Scheduler, specify the installation
 REM   path in the "Add arguments (optional)" field.
@@ -33,7 +33,7 @@ REM  command-line argument (see Usage above) . The optional settings below can b
 REM  customized for non-standard installations.
 
 REM -----------------------------------------------------------------------
-REM --- You can overide the following items for non-standard configurations.
+REM --- You can override the following items for non-standard configurations.
 REM -----------------------------------------------------------------------
 
 
@@ -85,7 +85,7 @@ set "LOG_NAME=BuildCacheLog_dom%DAY_OF_MONTH%.txt"
 
 
 REM -----------------------------------------------------------------------
-REM ----  You shouldnt need to modify anything below this line
+REM ----  You shouldn't need to modify anything below this line
 REM -----------------------------------------------------------------------
 
 REM --- define a macro for debug output to console
