@@ -6,21 +6,29 @@ REM   MOTUS_MSWINDOWS_STARTSERVER.bat
 REM   Version 2.0  23-Dec-2025
 REM   Version 2.1  31-Dec-2026 Take SCRIPTS_PATH from a command line argument
 REM
-REM   Purpose: A Windows .bat file to run Rscript that starts the 
-REM  MOTUS_KIOSK shiny app on boot.
+REM   Purpose: A Windows .bat file to run R that starts the 
+REM   MOTUS_KIOSK shiny app at computer startup.
 REM
 
-REM   Usage:  MOTUS_MSWINDOWS_STARTSERVER.bat "<MOTUS_KIOSK_installation_path>"
+REM   Usage: MOTUS_MSWINDOWS_STARTSERVER.bat "<MOTUS_KIOSK_installation_path>" [port]
 REM
 REM   Argument 1: Full path to the MOTUS_KIOSK installation directory.
 REM               This argument is required.
 REM               Enclose the path in double quotes.
 REM
-REM    Example:
-REM    MOTUS_MSWINDOWS_STARTSERVER.bat "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
+REM   Argument 2: Network port on which the Shiny server will listen.
+REM               This argument is optional and defaults to 8081.
+REM               Valid port numbers are 1 through 65535.
+REM
+REM   Examples:
+REM   MOTUS_MSWINDOWS_STARTSERVER.bat "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
+REM   MOTUS_MSWINDOWS_STARTSERVER.bat "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7" 8082
+REM
+REM   When configuring Windows Task Scheduler, specify the installation
+REM   path and optional port number in the "Add arguments (optional)" field.
 REM  
 REM   Configure this script to be run manually in a cmd.exe window
-REM   or run it nightly by the Windows Task Scheduler
+REM   or run it at computer startup by the Windows Task Scheduler
 REM
 REM   When configuring Windows Task Scheduler, specify the installation
 REM   path in the "Add arguments (optional)" field.
@@ -51,10 +59,28 @@ if not exist "%SCRIPTS_PATH%\." (
 )
 
 
+REM --- Obtain the optional server port from argument 2
+REM --- Default to 8081 if not specified
+set "PORT_NUMBER=%~2"
 
-REM --- set this is to the network port your app will listen
-set "PORT_NUMBER=8081"
+if not defined PORT_NUMBER set "PORT_NUMBER=8081"
 
+REM --- Validate that the port contains only decimal digits
+set "PORT_CHECK=!PORT_NUMBER!"
+for %%D in (0 1 2 3 4 5 6 7 8 9) do set "PORT_CHECK=!PORT_CHECK:%%D=!"
+
+if not "!PORT_NUMBER:~5,1!"=="" set "PORT_CHECK=INVALID"
+if "!PORT_NUMBER:~0,1!"=="0" set "PORT_CHECK=INVALID"
+
+if defined PORT_CHECK (
+    echo ERROR: Invalid port number. Specify an integer from 1 to 65535.
+    exit /b 1
+)
+
+if !PORT_NUMBER! GTR 65535 (
+    echo ERROR: Port number exceeds 65535.
+    exit /b 1
+)
 
 REM --- set this if you want to see debug output to console
 REM --- DEBUG_MODE=1 for ON or 0 for OFF for
