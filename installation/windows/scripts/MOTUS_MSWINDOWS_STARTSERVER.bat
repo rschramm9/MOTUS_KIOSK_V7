@@ -4,6 +4,8 @@ setlocal EnableDelayedExpansion
 REM -----------------------------------------------------------------------
 REM   MOTUS_MSWINDOWS_STARTSERVER.bat
 REM   Version 2.0  23-Dec-2025
+REM   Version 2.1  31-Dec_2026 Update SCRIPTS_PATH to MOTUS_KIOSK_V7
+REM
 REM   A Windows .bat file to run Rscript.
 REM
 REM   Usage: MOTUS_MSWINDOWS_STARTSERVER.bat
@@ -23,7 +25,7 @@ REM --- You can overide the following items for non-standard configurations.
 REM -----------------------------------------------------------------------
 
 REM --- set this is to where you installed the MOTUS_KIOSK project
-set "SCRIPTS_PATH=C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK"
+set "SCRIPTS_PATH=C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
 
 
 REM --- set this is to the network port your app will listen
