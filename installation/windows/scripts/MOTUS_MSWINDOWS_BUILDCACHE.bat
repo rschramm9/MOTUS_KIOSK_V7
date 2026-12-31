@@ -4,6 +4,8 @@ setlocal EnableDelayedExpansion
 REM -----------------------------------------------------------------------
 REM   MOTUS_MSWINDOWS_BUILDCACHE.bat
 REM   Version 2.0  23-Dec-2025
+REM   Version 2.1  31-Dec_2026 Update SCRIPTS_PATH to MOTUS_KIOSK_V7
+REM
 REM   A Windows .bat file to run Rscript.
 REM
 REM   Usage: MOTUS_MSWINDOWS_BUILDCACHE.bat
@@ -16,7 +18,7 @@ REM   kiosk.cfg file and creates a cached dataset for tag detections at
 REM   receivers so the kiosk gui can be more responsive
 REM -----------------------------------------------------------------------
 
-REM  As you must customize this script with names and paths specific to
+REM  You must customize this script with names and paths specific to
 REM  your kiosk if you have a non-standard installation 
 
 REM -----------------------------------------------------------------------
@@ -24,7 +26,7 @@ REM --- You can overide the following items for non-standard configurations.
 REM -----------------------------------------------------------------------
 
 REM --- set this is to where you installed the MOTUS_KIOSK project
-set "SCRIPTS_PATH=C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK"
+set "SCRIPTS_PATH=C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7"
 
 REM --- set the script to run relative to the SCRIPTS_PATH setting above
 set "RSCRIPT_FILE=code\modules\BuildCache.R"
@@ -68,7 +70,7 @@ set "DEBUG_ECHO=if "%DEBUG_MODE%"=="1" echo"
 
 
 REM -----------------------------------------------------------------------
-REM --- Read the kiosks startup.cfg file to get kiosk name and
+REM --- Read the kiosk's startup.cfg file to get kiosk name and
 REM --- Set path to log file directory
 REM -----------------------------------------------------------------------
 
