@@ -51,7 +51,7 @@ fi
 systemctl stop motus-wifi-recovery.timer motus-wifi-recovery.service
 tmp=$(mktemp /etc/motus-kiosk/.wifi-recovery.XXXXXX)
 trap 'rm -f -- "$tmp"' EXIT
-printf '# MOTUS_KIOSK Wi-Fi Recovery Configuration\nWIFI_DEVICE=%s\nWIFI_PROFILE_UUID=%s\nWIFI_CONNECT_TIMEOUT=30\n' "$DEVICE" "$UUID" > "$tmp"
+printf '# MOTUS_KIOSK_V7 Wi-Fi Recovery Configuration\nWIFI_DEVICE=%s\nWIFI_PROFILE_UUID=%s\nWIFI_CONNECT_TIMEOUT=30\n' "$DEVICE" "$UUID" > "$tmp"
 chown root:root "$tmp"
 chmod 644 "$tmp"
 mv -T -- "$tmp" "$CONF"

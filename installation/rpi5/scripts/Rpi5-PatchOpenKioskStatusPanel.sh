@@ -1,5 +1,5 @@
 #!/bin/bash
-# MOTUS_KIOSK Linux status panel patch v1.03 (account-aware); run as the configured kiosk user after quitting OpenKiosk.
+# MOTUS_KIOSK_V7 Linux status panel patch v1.03 (account-aware); run as the configured kiosk user after quitting OpenKiosk.
 set -euo pipefail
 [[ $(id -u) -ne 0 ]] || { echo 'Run as the configured kiosk user, not root.' >&2; exit 1; }
 source /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh

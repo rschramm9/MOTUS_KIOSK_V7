@@ -1,4 +1,4 @@
-# MOTUS_KIOSK Raspberry Pi 5 — installation quick-start
+# MOTUS_KIOSK_V7 Raspberry Pi 5 — installation quick-start
 
 **Installer v025 development candidate / master guide v039.** Fresh Raspberry Pi OS 64-bit (Trixie), Pi 5, Labwc/Wayland only. Keep the accepted working SD card untouched. This procedure is for experimental fresh-card qualification, not an existing kiosk upgrade. The v025 hardware acceptance is pending.
 
@@ -28,7 +28,7 @@ Expected: BOOTSTRAP SUCCESS and the full Git revision. Compare with the reviewed
 ## B. Start installer — ACCOUNT, UPDATE
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh
 ~~~
 
@@ -47,7 +47,7 @@ sudo reboot
 Reconnect as admin:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -84,7 +84,7 @@ Expected: header only, no LISTEN row. See [§4 SHINY-CHECK](MOTUS_KIOSK_RPi5_Ins
 ## E. Resume — ACTIVATE, DESKTOP
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -101,7 +101,7 @@ sudo reboot
 Expect automatic login, splash and correct full-screen OpenKiosk without a first-run wizard. From an admin SSH terminal:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -110,7 +110,7 @@ Confirm first startup checks only after observing them. See [§7.1 FINAL-REBOOT]
 At the Pi, exit OpenKiosk through authorized controls. Change the separate factory OpenKiosk administrative password before public deployment; do not reuse the Linux password. From a terminal as the configured **kiosk account**, not admin/root:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK"
+cd "$HOME/Projects/MOTUS_KIOSK_V7"
 bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh
 ~~~
 
@@ -123,7 +123,7 @@ From admin SSH, run the same resume command and confirm the profile and final ch
 To see recorded progress (not a live health audit):
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --status
 ~~~
 
@@ -132,6 +132,6 @@ If a phase was cancelled before irreversible changes, resume can ask to retry. I
 ## After installation
 
 - Configure site content using the [shared configuration guide](../../../documentation/2_CONFIGURATION_GUIDE.md) and [Start Here — customize your kiosk](../../../documentation/1_START_HERE.md). Keep site files outside Git.
-- Review [shared security](../../../documentation/6_KIOSK_SECURITY.md) and the [RPi deployment checks](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance).
+- Review [shared security](../../../documentation/4_KIOSK_SECURITY.md) and the [RPi deployment checks](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance).
 - For runtime administration, Wi-Fi relocation, logs and updates see [Raspberry Pi maintenance](5_MAINTENANCE_RPI.md). [RPi5 cache maintenance](5_MAINTENANCE_RPI.md#buildcache-wrapper) and soak testing are optional, separate tasks.
 - [Master guide v039 (Word)](MOTUS_KIOSK_RPi5_Installation_Guide_v039.docx) provides the same detailed content as Markdown.

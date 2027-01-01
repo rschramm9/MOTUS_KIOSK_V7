@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MOTUS_KIOSK Raspberry Pi OS Trixie installer — v025 development
+# MOTUS_KIOSK_V7 Raspberry Pi OS Trixie installer — v025 development
 # Run from the admin-owned Git checkout, installation/rpi5/scripts: bash Rpi5-InstallSystem.sh update|prepare|activate
 set -Eeuo pipefail
 
@@ -168,7 +168,7 @@ update(){
     echo 'Reboot and resume only as directed by the installation wrapper.'
   else
     echo 'NEXT: sudo reboot; reconnect as admin; then:'
-    echo 'cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts" && bash Rpi5-InstallSystem.sh prepare'
+    echo 'cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts" && bash Rpi5-InstallSystem.sh prepare'
   fi
 }
 
@@ -343,7 +343,7 @@ lines += ['R_LIBS_SITE="/opt/motus/R-library:/usr/local/lib/R/site-library:/usr/
 p.write_text('\n'.join(lines).rstrip()+'\n')
 PY
 
-  log 'Install all 26 unique MOTUS_KIOSK R packages'
+  log 'Install all 26 unique MOTUS_KIOSK_V7 R packages'
   sudo -H -u "$ADMIN_NAME" Rscript - <<'RSCRIPT'
 packages <- c('shiny','shinymeta','shinyjs','shiny.i18n','shinyWidgets',
  'shinybusy','yaml','dplyr','rvest','tidyr','lubridate','sf',
@@ -483,7 +483,7 @@ activate(){
   backup_once /etc/systemd/system/motus-shiny.service
   sudo tee /etc/systemd/system/motus-shiny.service >/dev/null <<EOF
 [Unit]
-Description=MOTUS_KIOSK R Shiny Application
+Description=MOTUS_KIOSK_V7 R Shiny Application
 Wants=network-online.target
 After=network-online.target
 [Service]

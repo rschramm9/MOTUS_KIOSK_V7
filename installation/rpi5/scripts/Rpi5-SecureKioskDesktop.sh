@@ -1,5 +1,5 @@
 #!/bin/bash
-# MOTUS_KIOSK — Rpi5-SecureKioskDesktop.sh v003 (pre-release)
+# MOTUS_KIOSK_V7 — Rpi5-SecureKioskDesktop.sh v003 (pre-release)
 set -euo pipefail
 umask 077
 case "${1:---help}" in

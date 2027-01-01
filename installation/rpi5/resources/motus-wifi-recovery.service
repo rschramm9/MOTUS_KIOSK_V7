@@ -1,5 +1,5 @@
 [Unit]
-Description=MOTUS_KIOSK Wi-Fi Recovery
+Description=MOTUS_KIOSK_V7 Wi-Fi Recovery
 After=NetworkManager.service
 
 [Service]

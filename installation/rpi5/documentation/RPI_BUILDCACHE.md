@@ -15,10 +15,10 @@ The V7 installer creates two separate Git checkouts:
 - The admin-owned installer checkout, used for privileged installation and system maintenance.
 - The kiosk-owned application checkout, used for Shiny and nonprivileged application tasks, including BuildCache.
 
-Although the repository is named MOTUS_KIOSK_V7 on GitHub, the standard RPi5 installer uses the local project directory `MOTUS_KIOSK`. The standard kiosk-owned installation is:
+The standard RPi5 installer checks out `MOTUS_KIOSK_V7` under the kiosk account. The default project path is:
 
 ```text
-/home/<kiosk-user>/Projects/MOTUS_KIOSK
+/home/<kiosk-user>/Projects/MOTUS_KIOSK_V7
 ```
 
 Replace `<kiosk-user>` with the actual configured Linux username. The installer supports nonstandard kiosk usernames; the commands below retrieve the installed account information rather than assuming a particular name.
@@ -49,7 +49,7 @@ installation/rpi5/scripts/Rpi5-BuildCache.sh
 
 The wrapper invokes `code/modules/BuildCache.R` using `/usr/bin/Rscript` and establishes the correct working directory from its own location. It uses the shared R package library at `/opt/motus/R-library`, sends standard output and error messages to journald under the tag `motus-buildcache`, and uses a lock to prevent concurrent executions of the wrapper.
 
-The wrapper must run as the configured kiosk account and project owner, never as root or the admin account. No changes to the wrapper or the R script are required for standard nightly scheduling.
+The wrapper must run as the configured kiosk account (default = MOTUS_USER) and project owner**, never as root or the admin account**. No changes to the wrapper or the R script are required for standard nightly scheduling.
 
 **3.1** - Log in as the administrator.
 
@@ -164,8 +164,8 @@ If prompted to select an editor, choose nano or the editor you prefer. This comm
 For a standard RPi5 installation, add the following two lines to the crontab:
 
 ```cron
-# MOTUS_KIOSK - rebuild selected cache data every night at 4:00 AM
-0 4 * * * /bin/bash "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts/Rpi5-BuildCache.sh"
+# MOTUS_KIOSK_V7 - rebuild selected cache data every night at 4:00 AM
+0 4 * * * /bin/bash "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts/Rpi5-BuildCache.sh"
 ```
 
 Cron supplies the executing user's home directory as `HOME` by default. If your existing crontab overrides HOME, or the application is installed in a nonstandard location, use the actual absolute path to the wrapper instead. The following command prints the appropriate cron entry for the installed project:

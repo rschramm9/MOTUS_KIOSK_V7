@@ -1,4 +1,4 @@
-# MOTUS_KIOSK Raspberry Pi 5 — v025 development candidate
+# MOTUS_KIOSK_V7 Raspberry Pi 5 — v025 development candidate
 
 **28 December 2026.** D01–D05 integrated for review and experimental fresh-card testing; no new hardware acceptance or release tag. Preserve the accepted working v023 card and v024 baseline. This is not a migration or application update tool.
 
@@ -15,14 +15,14 @@ The Raspberry Pi guides are included in the admin sparse checkout under installa
 GitHub main at a reviewed revision is the installation source. After completing and reviewing the standalone bootstrap as admin, enter the trusted installer directory:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh
 ~~~
 
 When instructed, perform the manual check or deliberate reboot, reconnect as admin and run:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -46,7 +46,7 @@ The runtime components, defaults and XDG cleanup remain as in v024. Do not run p
 
 ## Maintenance and qualification
 
-- [Pi maintenance and recovery](5_MAINTENANCE_RPI.md), [shared security](../../../documentation/6_KIOSK_SECURITY.md), [configuration](../../../documentation/2_CONFIGURATION_GUIDE.md).
+- [Pi maintenance and recovery](5_MAINTENANCE_RPI.md), [shared security](../../../documentation/4_KIOSK_SECURITY.md), [configuration](../../../documentation/2_CONFIGURATION_GUIDE.md).
 - [v025 validation results](VALIDATION_RESULTS_v025.txt), [D01/D05 fixture record](VALIDATION_RESULTS_D01_D05_v025.txt).
 
 Local fixtures are not Pi hardware acceptance. Before release perform targeted v024 verification or explicitly document that gate, a full fresh-card v025 qualification, runtime regression checks and separate user release approval. The archived v038 and earlier guides remain historical reference; do not follow their older manual phase sequences for v025.

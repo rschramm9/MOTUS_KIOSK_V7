@@ -1,6 +1,6 @@
 # Raspberry Pi 5 OS preparation
 
-**For v025 development installation, guide v039.** Complete this once on a new SD card, before running any MOTUS_KIOSK scripts. See the [installation quick-start](4_INSTALLATION_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
+**For v025 development installation, guide v039.** Complete this once on a new SD card, before running any MOTUS_KIOSK_V7 scripts. See the [installation quick-start](4_INSTALLATION_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
 
 ## 1. Prepare the hardware and image
 

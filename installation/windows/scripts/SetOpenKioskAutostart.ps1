@@ -15,7 +15,7 @@ PREREQUISITES:  Need to enable powershell scripts to be run on the computer.
 Then enter the following commands:
 Set-ExecutionPolicy unrestricted
 
-powershell -File  "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK\code\SetOpenKioskAutostart.ps1" MOTUS_USER
+powershell -File  "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7\installation\windows\scripts\SetOpenKioskAutostart.ps1" MOTUS_USER
 
 Set-ExecutionPolicy restricted
 

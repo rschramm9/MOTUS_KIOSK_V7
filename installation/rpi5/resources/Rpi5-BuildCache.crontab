@@ -1,0 +1,2 @@
+# Refresh the MOTUS Kiosk cache daily at 4:00 a.m. local time.
+0 4 * * * /bin/bash "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts/Rpi5-BuildCache.sh"

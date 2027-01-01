@@ -15,7 +15,7 @@
 In the project's top-level directory is a file called startup.cfg It contains the path and name of the kiosk you want to start. For the DEFAULT kiosk the startup.cfg file is:
 
 ```
-KiosksPath="~/Projects/MOTUS_KIOSK/kiosks"
+KiosksPath="~/Projects/MOTUS_KIOSK_V7/kiosks"
 StartKiosk="DEFAULT"
 KioskCfgFile="kiosk.cfg"
 ```

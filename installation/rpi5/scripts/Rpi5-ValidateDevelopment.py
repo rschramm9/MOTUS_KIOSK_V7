@@ -23,8 +23,8 @@ with tempfile.TemporaryDirectory() as t:
   conf.write_text(value); p=subprocess.run(['bash','-c',cmd],capture_output=True,text=True)
   if expected is None: assert p.returncode!=0,(value,p.stdout,p.stderr)
   else: assert p.returncode==0 and p.stdout.strip()==expected,(value,p.stdout,p.stderr)
- check('KIOSK_USER=FIELD_KIOSK\n','FIELD_KIOSK|/srv/kiosks/field|fieldgroup|/srv/kiosks/field/Projects/MOTUS_KIOSK')
- check('KIOSK_USER=MOTUS_USER\n','MOTUS_USER|/home/MOTUS_USER|MOTUS_USER|/home/MOTUS_USER/Projects/MOTUS_KIOSK')
+ check('KIOSK_USER=FIELD_KIOSK\n','FIELD_KIOSK|/srv/kiosks/field|fieldgroup|/srv/kiosks/field/Projects/MOTUS_KIOSK_V7')
+ check('KIOSK_USER=MOTUS_USER\n','MOTUS_USER|/home/MOTUS_USER|MOTUS_USER|/home/MOTUS_USER/Projects/MOTUS_KIOSK_V7')
  for v in ['KIOSK_USER=root\n','KIOSK_USER=admin\n','KIOSK_USER=missing\n','KIOSK_USER=$(touch /tmp/motus_bad)\n','KIOSK_USER=FIELD_KIOSK\nKIOSK_USER=MOTUS_USER\n']: check(v)
  conf.write_text('KIOSK_USER=FIELD_KIOSK\n'); conf.chmod(0o666); p=subprocess.run(['bash','-c',cmd],capture_output=True); assert p.returncode!=0
  print('PASS: default and alternative identity, distinct home/group, invalid input, unsafe permissions')
@@ -211,7 +211,7 @@ getfacl(){ :; }
  git19(seed,'add','.'); git19(seed,'commit','-qm','fixture'); subprocess.run(['git','clone','-q','--bare',str(seed),str(remote)],check=True); git19(remote,'config','uploadpack.allowFilter','true')
  downloaded=t/'bootstrap.sh'; downloaded.write_text(boot)
  def exercise(label,expected,needle,extra=None,existing=False,answer='yes\n',different=False):
-  home=t/label; home.mkdir(); dest=home/'Projects/MOTUS_KIOSK'
+  home=t/label; home.mkdir(); dest=home/'Projects/MOTUS_KIOSK_V7'
   if existing: dest.mkdir(parents=True); (dest/'keep').write_text('untouched')
   script=downloaded
   if different: script=t/'different.sh'; script.write_text(boot+'\n# different\n')
@@ -248,7 +248,7 @@ STEP='application checkout'
 die(){ echo "ERROR [$STEP]: $*" >&2; exit 1; }
 KIOSK_USER=fixture
 KIOSK_HOME=$1
-APP_DIR=$1/Projects/MOTUS_KIOSK
+APP_DIR=$1/Projects/MOTUS_KIOSK_V7
 revision=$2
 DIR=$1
 sudo(){ if [[ $1 == -v ]]; then return 0; elif [[ $1 == -H ]]; then shift 3; elif [[ $1 == setfacl ]]; then [[ ${TEST_FAIL:-} != acl ]]; return; fi; "$@"; }
@@ -256,7 +256,7 @@ id(){ /usr/bin/id -u; }
 motus_check_install_revision(){ [[ $(git -C "$APP_DIR" rev-parse HEAD) == "$revision" ]]; }
 '''
  def account(label,expected,needle,revision=rev,existing=False,extra=None):
-  home=t/label; home.mkdir(); dest=home/'Projects/MOTUS_KIOSK'
+  home=t/label; home.mkdir(); dest=home/'Projects/MOTUS_KIOSK_V7'
   if existing: dest.mkdir(parents=True); (dest/'keep').write_text('keep')
   p=subprocess.run(['bash','-c',prefix+stage,'_',str(home),revision],capture_output=True,text=True,env={**os.environ,**(extra or {})})
   output=p.stdout+p.stderr; assert (p.returncode==0)==expected and needle in output,(label,output)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MOTUS_KIOSK RPi5 supervisor — v023 development candidate (OpenKiosk 115).
+# MOTUS_KIOSK_V7 RPi5 supervisor — v023 development candidate (OpenKiosk 115).
 # Run as the kiosk account from Labwc autostart, not as root.
 set -u
 CONFIG=/etc/motus-kiosk/startup.conf

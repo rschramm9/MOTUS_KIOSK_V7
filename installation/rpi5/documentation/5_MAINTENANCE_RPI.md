@@ -1,8 +1,10 @@
-# MOTUS_KIOSK — Raspberry Pi 5 maintenance and recovery
+# MOTUS_KIOSK_V7 — Raspberry Pi 5 maintenance and recovery
+
+> Existing installations may still use the previous checkout directory. Run `systemctl show motus-shiny.service -p WorkingDirectory --value` to find the live checkout. Use that path in maintenance commands and the kiosk crontab until the installation is migrated.
 
 **Runtime baseline v024/v025 development candidate — 28 December 2026.** This is the platform-specific operational reference for a successfully installed Pi. The new wrapper does not change the qualified runtime design. Use the [quick-start](4_INSTALLATION_RPI.md) and [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) for fresh installation. Never rerun fresh-install phases to perform routine maintenance.
 
-Use authorized admin SSH or the password-protected kiosk maintenance desktop. Keep both maintenance accounts and the admin-owned Git checkout protected. See the [shared maintenance guide](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [shared kiosk security](../../../documentation/6_KIOSK_SECURITY.md) for cross-platform procedures.
+Use authorized admin SSH or the password-protected kiosk maintenance desktop. Keep both maintenance accounts and the admin-owned Git checkout protected. See the [shared maintenance guide](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [shared kiosk security](../../../documentation/4_KIOSK_SECURITY.md) for cross-platform procedures.
 
 ## 1. Shiny start, stop, restart and desktop launchers
 
@@ -38,8 +40,8 @@ sudo systemctl kill --signal=SIGKILL motus-shiny.service
 
 The desktop installer creates two shortcuts on **both** the configured kiosk account and `admin` desktops:
 
-- **MOTUS_KIOSK Stop Server** — gracefully stops `motus-shiny.service` and leaves it stopped
-- **MOTUS_KIOSK Restart Server** — restarts the service and waits for the application to respond on port 8081
+- **MOTUS_KIOSK_V7 Stop Server** — gracefully stops `motus-shiny.service` and leaves it stopped
+- **MOTUS_KIOSK_V7 Restart Server** — restarts the service and waits for the application to respond on port 8081
 
 Each account has a helper at `~/.local/bin/Rpi5-ShinyControl.sh`. The shortcuts open a visible terminal and use the current account's normal **sudo authentication** (cached credentials may avoid a second prompt), report success or failure, and keep the window open until Enter is pressed. An existing shortcut is backed up once with `.pre-motus.bak`. The existing RStudio desktop shortcut remains unchanged. After Restart Server succeeds, it verifies the service is active and displays **“The service has restarted. You may need to refresh your browser.”** It then checks for an HTTP response on port 8081. If Firefox has not reconnected, refresh it manually; a stale Shiny session can remain grey after the server returns. Supervised OpenKiosk detects service changes or sustained HTTP failure and recovers automatically; a brief outage may still require the normal inactivity reset or manual refresh.
 
@@ -85,7 +87,7 @@ sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" pull --ff-only && \
 sudo systemctl restart motus-shiny.service
 ```
 
-For an intentional installer or privileged maintenance update, separately review and update the admin-owned checkout as `admin` (`git -C "$HOME/Projects/MOTUS_KIOSK" pull --ff-only`). Review its script changes before executing them. A Git pull alone does not change the installed system configuration, root-owned helper, services or desktop launchers. Do not rerun the fresh-install phases merely to update the running application.
+For an intentional installer or privileged maintenance update, separately review and update the admin-owned checkout as `admin` (`git -C "$HOME/Projects/MOTUS_KIOSK_V7" pull --ff-only`). Review its script changes before executing them. A Git pull alone does not change the installed system configuration, root-owned helper, services or desktop launchers. Do not rerun the fresh-install phases merely to update the running application.
 
 **Backups/recovery:** The system script saves selected original configuration files as `.pre-motus.bak`. The desktop script preserves `/usr/lib/OpenKiosk/openkiosk.cfg.original`, `/etc/lightdm/lightdm.conf.backup`, the Labwc autostart `.bak` and PCManFM `.pre-motus.bak` (when their originals existed). Before restoring, inspect the specific file and do not blindly overwrite later user edits.
 
@@ -142,7 +144,7 @@ The desktop installer applies the validated Wi-Fi power-saving policy and instal
 If the Pi is connected by Wi-Fi during installation, the installer automatically selects the active wlan0 profile UUID, records it in the root-owned `/etc/motus-kiosk/wifi-recovery.conf` and enables the watchdog. For Ethernet-only installations the runtime is installed but the timer is not enabled. To configure Wi-Fi later, connect to the intended network and run from the trusted admin-owned checkout:
 
 ```bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 sudo bash Rpi5-ConfigureWifiRecovery.sh
 ```
 
@@ -168,7 +170,7 @@ To suspend recovery for maintenance, use `sudo systemctl stop motus-wifi-recover
 
 ### Moving a configured kiosk to another Wi-Fi network
 
-A kiosk can be fully installed and tested using the installer's home or office Wi-Fi, then moved to a different facility without reinstalling Raspberry Pi OS, MOTUS_KIOSK or OpenKiosk. NetworkManager stores the wireless connection profiles and credentials. The MOTUS Wi-Fi recovery watchdog remembers one profile UUID in `/etc/motus-kiosk/wifi-recovery.conf`. It will not automatically change that UUID when a different SSID is selected.
+A kiosk can be fully installed and tested using the installer's home or office Wi-Fi, then moved to a different facility without reinstalling Raspberry Pi OS, MOTUS_KIOSK_V7 or OpenKiosk. NetworkManager stores the wireless connection profiles and credentials. The MOTUS Wi-Fi recovery watchdog remembers one profile UUID in `/etc/motus-kiosk/wifi-recovery.conf`. It will not automatically change that UUID when a different SSID is selected.
 
 At a new location, connect to the intended network and reconfigure the watchdog. Use a local terminal logged in as `admin`, or an SSH session over temporary Ethernet, rather than SSH over the Wi-Fi connection being changed. Exit OpenKiosk through its authorized administrative exit as needed.
 
@@ -209,7 +211,7 @@ sudo nmcli connection modify uuid "$WIFI_UUID" \
     connection.autoconnect yes \
     connection.autoconnect-retries 0
 
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 sudo bash Rpi5-ConfigureWifiRecovery.sh --profile "$WIFI_UUID"
 ```
 
@@ -243,7 +245,7 @@ Acceptance criteria:
 - wlan0 connects to the intended destination network without asking for the Wi-Fi password.
 - Power save is off; the current profile UUID matches WIFI_PROFILE_UUID in the recovery configuration.
 - The watchdog timer is enabled and active; there are no failed services.
-- MOTUS_KIOSK starts automatically and displays data from motus.org when the remote service is available.
+- MOTUS_KIOSK_V7 starts automatically and displays data from motus.org when the remote service is available.
 
 For a controlled disconnection/recovery test, follow the test in Section 4 from a local admin terminal or Ethernet session. Do not disconnect the interface with 'nmcli device disconnect', which intentionally disables device autoconnect.
 
@@ -322,7 +324,7 @@ It uses the shared R library, logs via systemd-cat, and prevents overlapping wra
 As `admin` from the trusted admin Git installer directory:
 
 ```bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts" && \
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts" && \
 bash soaktest/Rpi5-InstallSoakTest.sh
 ```
 
@@ -342,11 +344,11 @@ The desktop installer invokes `Rpi5-SecureKioskDesktop.sh --apply` before reboot
 Run security administration from the trusted admin-owned Git installer directory:
 
 ```bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 sudo bash Rpi5-SecureKioskDesktop.sh --audit
 sudo bash Rpi5-SecureKioskDesktop.sh --status
 ```
 
 If changes are needed, verify Ethernet or SSH recovery, run `sudo bash Rpi5-SecureKioskDesktop.sh --apply`, and deliberately reboot. Confirm second application makes no configuration changes. For new Wi-Fi profiles rerun the configuration. Unlimited retries do not guarantee recovery from all authentication failures.
 
-See the master [acceptance checklist](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance) and [shared security](../../../documentation/6_KIOSK_SECURITY.md) before public deployment.
+See the master [acceptance checklist](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance) and [shared security](../../../documentation/4_KIOSK_SECURITY.md) before public deployment.

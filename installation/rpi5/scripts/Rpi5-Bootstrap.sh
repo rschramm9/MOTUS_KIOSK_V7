@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 SECONDS=0
 STEP='initial checks'
-DEST="$HOME/Projects/MOTUS_KIOSK"
+DEST="$HOME/Projects/MOTUS_KIOSK_V7"
 REPO=https://github.com/rschramm9/MOTUS_KIOSK_V7.git
 fail(){ printf '\nERROR [%s]: %s\nInstallation stopped. See Master Installation Guide v039 §2.1 BOOTSTRAP; do not proceed to §2.2.\n' "$STEP" "$*" >&2; exit 1; }
 trap 'fail "Unexpected failure at line $LINENO (exit $?). Review the command output above."' ERR

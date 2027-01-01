@@ -1,4 +1,4 @@
-KiosksPath="~/Projects/MOTUS_KIOSK/kiosks"
+KiosksPath="~/Projects/MOTUS_KIOSK_V7/kiosks"
 StartKiosk="DEFAULT"
 KioskCfgFile="kiosk.cfg"
 

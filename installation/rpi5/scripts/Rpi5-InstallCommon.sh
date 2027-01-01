@@ -96,7 +96,7 @@ motus_resolve_account(){
     [[ -n $admin_home && $KIOSK_HOME != "$admin_home" ]] || { motus_error 'Kiosk must have a distinct home directory'; return 1; }
     KIOSK_GROUP=$(id -gn "$KIOSK_USER") || return 1
     [[ $KIOSK_GROUP =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] || { motus_error 'Unsupported primary group name'; return 1; }
-    APP_DIR="$KIOSK_HOME/Projects/MOTUS_KIOSK"
+    APP_DIR="$KIOSK_HOME/Projects/MOTUS_KIOSK_V7"
     KIOSKS_DIR="$KIOSK_HOME/Documents/kiosks"
     ADMIN_USER=admin
 }

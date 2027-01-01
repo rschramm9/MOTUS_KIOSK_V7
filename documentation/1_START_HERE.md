@@ -4,7 +4,7 @@
 
 ### 1.0 Where do I begin, who can I talk to?
 
--   This document will present brief descriptions about the pieces that make up the motus kiosk and how it works with motus.org.  It will then guide you to the next steps to begin actual installation depending on your platform choice.
+-   This document will guide you to begin the actual installation depending on your platform choice.
 -   Owner/Originator: Richard Schramm - [schramm.r@gmail.com](mailto:schramm.r@gmail.com){.email}
 -   Please let me know if you experience problems or have questions. I am happy to try and help.
 - *Also please let me know if you use the system!*  I would love to compile a list of locations where the app has been deployed!
@@ -21,7 +21,9 @@ By the end of the installation process you will have a fully running kiosk that 
 
 - *You are responsible for customizing, maintaining and backing up your own custom kiosk content seperate from the main MOTUS_KIOSK Project.*  
 
-Guides are provided in the Project to assist you with customization of your kiosk.
+**Each platform/operating system has its own installation instructions in it installation/documents folder.**
+
+**Other documents such as this and the CONFIGURATION and CUSTOMIZATION guides apply across all platform types and are found in the top-level Project "documentation" folder.**
 
 
 
@@ -49,4 +51,3 @@ The kiosk installation path if very different depending on which computer and op
 | Read the license and Motus Collaboration Policies | — |
 | Find kiosk maintenance tips and tricks | — |
 | Find miscellaneous resources | — |
-

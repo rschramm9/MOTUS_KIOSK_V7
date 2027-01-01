@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MOTUS_KIOSK desktop configuration — Raspberry Pi 5 / Debian 13
+# MOTUS_KIOSK_V7 desktop configuration — Raspberry Pi 5 / Debian 13
 # v024 fresh installation and persistent XDG home-directory cleanup; run as admin from trusted Git checkout.
 set -Eeuo pipefail
 trap 'echo "ERROR: Desktop configuration did not complete. No reboot has been initiated. Correct the error and rerun: bash Rpi5-InstallDesktop.sh" >&2' ERR
@@ -203,7 +203,7 @@ sudo -u "$KIOSK_USER" desktop-file-validate "$KIOSK_HOME/Desktop/RStudio.desktop
 
 # Provide password-protected Shiny launchers for both admin and kiosk account.
 # Terminal=true allows each account to enter its own sudo password; no NOPASSWD rule.
-echo 'Creating MOTUS_KIOSK Shiny Stop and Restart launchers for admin and kiosk account...'
+echo 'Creating MOTUS_KIOSK_V7 Shiny Stop and Restart launchers for admin and kiosk account...'
 for account in "$KIOSK_USER" admin; do
     sudo -u "$account" -H mkdir -p "$(getent passwd "$account" | cut -d: -f6)/.local/bin" "$(getent passwd "$account" | cut -d: -f6)/Desktop"
 done
@@ -267,11 +267,11 @@ read -r _ || true
 exit "$result"
 '''
 entries = {
-    'MOTUS_KIOSK Stop Server.desktop': (
-        'MOTUS_KIOSK Stop Server', 'Stop the Shiny web server', 'stop', 'process-stop'
+    'MOTUS_KIOSK_V7 Stop Server.desktop': (
+        'MOTUS_KIOSK_V7 Stop Server', 'Stop the Shiny web server', 'stop', 'process-stop'
     ),
-    'MOTUS_KIOSK Restart Server.desktop': (
-        'MOTUS_KIOSK Restart Server', 'Restart Shiny and verify HTTP readiness', 'restart', 'view-refresh'
+    'MOTUS_KIOSK_V7 Restart Server.desktop': (
+        'MOTUS_KIOSK_V7 Restart Server', 'Restart Shiny and verify HTTP readiness', 'restart', 'view-refresh'
     ),
 }
 for username, home in [(pwd.getpwuid(os.getuid()).pw_name, Path(pwd.getpwuid(os.getuid()).pw_dir))]:
@@ -309,7 +309,7 @@ for account in "$KIOSK_USER" admin; do
     account_home=$(getent passwd "$account" | cut -d: -f6)
     [[ -n "$account_home" ]] || fail "Missing home directory for $account"
     sudo -u "$account" bash -n "$account_home/.local/bin/Rpi5-ShinyControl.sh"
-    for launcher in "$account_home/Desktop/MOTUS_KIOSK Stop Server.desktop" "$account_home/Desktop/MOTUS_KIOSK Restart Server.desktop"; do
+    for launcher in "$account_home/Desktop/MOTUS_KIOSK_V7 Stop Server.desktop" "$account_home/Desktop/MOTUS_KIOSK_V7 Restart Server.desktop"; do
         sudo -u "$account" desktop-file-validate "$launcher"
         [[ $(sudo -H -u "$account" stat -c '%U' "$launcher") == "$account" ]] || fail "Desktop launcher owner incorrect: $launcher"
     done
@@ -376,7 +376,7 @@ sudo systemctl set-default graphical.target
 motus_verify_lightdm "$KIOSK_USER" || fail 'Unexpected effective LightDM configuration; do not reboot.'
 sudo grep -F "BEGIN MOTUS v020 desktop suppression" /etc/xdg/labwc/autostart
 printf '\nSUCCESS: Desktop setup is complete, including kiosk account RStudio and both accounts Shiny management launchers.\n'
-printf 'Reboot the Raspberry Pi and test that MOTUS_KIOSK automatically starts.\n'
+printf 'Reboot the Raspberry Pi and test that MOTUS_KIOSK_V7 automatically starts.\n'
 printf 'Verify that OpenKiosk displays the %s application on port 8081.\n' "$KIOSK_NAME"
 printf 'If you cannot reboot locally, use an admin SSH session.\n'
 printf '  sudo reboot\n'

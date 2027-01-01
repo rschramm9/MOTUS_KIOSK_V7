@@ -1,5 +1,5 @@
 #!/bin/bash
-# MOTUS_KIOSK Raspberry Pi 5 soak test snapshot.
+# MOTUS_KIOSK_V7 Raspberry Pi 5 soak test snapshot.
 # Run as admin, manually or from admin's crontab.
 set -u
 set -o pipefail
@@ -16,7 +16,7 @@ exec 9>"$REPORT_DIR/.motus-soak.lock"
 flock -n 9 || { echo 'A snapshot is already running.' >&2; exit 1; }
 
 {
-    echo '=== MOTUS_KIOSK SOAK TEST ==='
+    echo '=== MOTUS_KIOSK_V7 SOAK TEST ==='
     date
     hostname
     uptime

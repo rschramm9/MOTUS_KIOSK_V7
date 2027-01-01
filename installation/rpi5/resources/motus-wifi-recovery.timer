@@ -1,5 +1,5 @@
 [Unit]
-Description=MOTUS_KIOSK Periodic Wi-Fi Recovery Check
+Description=MOTUS_KIOSK_V7 Periodic Wi-Fi Recovery Check
 
 [Timer]
 OnBootSec=60s

@@ -31,7 +31,7 @@ Then enter the following commands:
 ** Note assumes openKiosk is run as usr= MOTUS_USER 
 ** if you run the kiosk as some other user, substitute that username in the command below
 
-4: powershell -File  "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK\code\PatchOpenKioskStatusPanel.ps1" MOTUS_USER
+4: powershell -File  "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7\installation\windows\scripts\PatchOpenKioskStatusPanel.ps1" MOTUS_USER
 
 5: Set-ExecutionPolicy restricted
 

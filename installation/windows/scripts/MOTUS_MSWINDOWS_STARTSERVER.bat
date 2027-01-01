@@ -7,12 +7,12 @@ REM   Version 2.0  23-Dec-2025
 REM   Version 2.1  31-Dec-2026 Take SCRIPTS_PATH from a command line argument
 REM
 REM   Purpose: A Windows .bat file to run R that starts the 
-REM   MOTUS_KIOSK shiny app at computer startup.
+REM   MOTUS_KIOSK_V7 shiny app at computer startup.
 REM
 
-REM   Usage: MOTUS_MSWINDOWS_STARTSERVER.bat "<MOTUS_KIOSK_installation_path>" [port]
+REM   Usage: MOTUS_MSWINDOWS_STARTSERVER.bat "<MOTUS_KIOSK_V7_installation_path>" [port]
 REM
-REM   Argument 1: Full path to the MOTUS_KIOSK installation directory.
+REM   Argument 1: Full path to the MOTUS_KIOSK_V7 installation directory.
 REM               This argument is required.
 REM               Enclose the path in double quotes.
 REM
@@ -32,7 +32,7 @@ REM   or run it at computer startup by the Windows Task Scheduler
 REM
 REM -----------------------------------------------------------------------
 
-REM  The MOTUS_KIOSK installation path must be provided as a
+REM  The MOTUS_KIOSK_V7 installation path must be provided as a
 REM  command-line argument (see Usage above) . The optional settings below can be
 REM  customized for non-standard installations.
 
@@ -41,16 +41,16 @@ REM --- You can override the following items for non-standard configurations.
 REM -----------------------------------------------------------------------
 
 
-REM --- Obtain the MOTUS_KIOSK installation path from argument 1
+REM --- Obtain the MOTUS_KIOSK_V7 installation path from argument 1
 set "SCRIPTS_PATH=%~1"
 
 if not defined SCRIPTS_PATH (
-    echo ERROR: MOTUS_KIOSK installation path not specified.
+    echo ERROR: MOTUS_KIOSK_V7 installation path not specified.
     exit /b 1
 )
 
 if not exist "%SCRIPTS_PATH%\." (
-    echo ERROR: MOTUS_KIOSK installation directory not found.
+    echo ERROR: MOTUS_KIOSK_V7 installation directory not found.
     exit /b 1
 )
 

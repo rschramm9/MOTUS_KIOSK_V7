@@ -1,5 +1,5 @@
 #!/bin/bash
-# Root-owned, read-only helper for MOTUS_KIOSK soak test diagnostics.
+# Root-owned, read-only helper for MOTUS_KIOSK_V7 soak test diagnostics.
 set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL=C

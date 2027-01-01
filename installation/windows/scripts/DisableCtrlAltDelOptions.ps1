@@ -22,7 +22,7 @@ Then enter the following commands:
 
 Set-ExecutionPolicy unrestricted
 
-powershell -File  "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK\code\DisableCtrlAltDelOptions.ps1" MOTUS_USER
+powershell -File  "C:\Users\MOTUS_USER\Projects\MOTUS_KIOSK_V7\installation\windows\scripts\DisableCtrlAltDelOptions.ps1" MOTUS_USER
 
 Set-ExecutionPolicy restricted
 

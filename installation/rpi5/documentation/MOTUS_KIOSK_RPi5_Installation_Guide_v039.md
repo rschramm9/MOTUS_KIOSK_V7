@@ -1,4 +1,4 @@
-# MOTUS_KIOSK — Raspberry Pi 5 Master Installation Guide v039
+# MOTUS_KIOSK_V7 — Raspberry Pi 5 Master Installation Guide v039
 
 **Installer v025 development candidate, 28 December 2026**
 
@@ -32,7 +32,7 @@ Use this guide for fresh-card installation and troubleshooting. The [quick-start
 |---|---|
 | Installer account | `admin` (password and sudo privileges) |
 | Dedicated graphical kiosk account | Configured account (default `MOTUS_USER`; case-sensitive) |
-| Trusted installer checkout | `~/Projects/MOTUS_KIOSK/installation/rpi5/scripts/` as `admin` (sparse Git checkout) |
+| Trusted installer checkout | `~/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts/` as `admin` (sparse Git checkout) |
 | Project checkout | `$APP_DIR` (full Git checkout as configured kiosk account) |
 | Editable kiosk | `$KIOSKS_DIR/$KIOSK_NAME` |
 | Startup config | `$APP_DIR/startup.cfg` |
@@ -46,7 +46,7 @@ Use this guide for fresh-card installation and troubleshooting. The [quick-start
 | Browser | OpenKiosk 115.20.0, launched from Labwc autostart; Firefox for manual diagnostics only |
 | Global browser preferences | `/usr/lib/OpenKiosk/openkiosk.cfg` from `Rpi5-OpenKiosk.cfg` |
 
-**Installer source:** [MOTUS_KIOSK GitHub repository](https://github.com/rschramm9/MOTUS_KIOSK_V7), main, installation/rpi5/scripts/. The versioned archive is for source integration and tracking; do not install from the extracted ZIP. Privileged installation phases run from the protected admin checkout. The kiosk-owned checkout is used for the application and non-privileged profile/BuildCache tasks.
+**Installer source:** [MOTUS_KIOSK_V7 GitHub repository](https://github.com/rschramm9/MOTUS_KIOSK_V7), main, installation/rpi5/scripts/. The versioned archive is for source integration and tracking; do not install from the extracted ZIP. Privileged installation phases run from the protected admin checkout. The kiosk-owned checkout is used for the application and non-privileged profile/BuildCache tasks.
 
 The Shiny service, Labwc browser supervisor and optional Wi-Fi watchdog remain independent. The wrapper runs only during installation; it does not become a service. Systemd restarts unexpected Shiny exits, the supervisor handles browser readiness and browser recovery, and NetworkManager/watchdog handles association. Local HTTP 200 does not prove remote data availability or a functioning Shiny session. See [shared architecture](7_SYSTEM_ARCHITECTURE_DESIGN.md) and [RPi runtime maintenance](5_MAINTENANCE_RPI.md).
 
@@ -83,7 +83,7 @@ Record and compare the approved full Git revision. Keep both checkouts at that r
 From the trusted admin installer directory, run the wrapper (do not separately run account setup when following the normal workflow):
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh
 ~~~
 
@@ -142,7 +142,7 @@ The wrapper stops after UPDATE and prints the resume command. Resolve warnings b
 Reconnect after the deliberate reboot as admin:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -235,7 +235,7 @@ sudo ss -ltnp '( sport = :8081 )'
 When the port is free, return to the admin checkout and run:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -285,7 +285,7 @@ Expected final message (example name FINLEY):
 
 ```text
 SUCCESS: Desktop setup is complete, including kiosk account RStudio and both accounts Shiny management launchers.
-Reboot the Raspberry Pi and test that MOTUS_KIOSK automatically starts.
+Reboot the Raspberry Pi and test that MOTUS_KIOSK_V7 automatically starts.
 Verify that OpenKiosk displays the FINLEY application on port 8081.
 ```
 
@@ -333,7 +333,7 @@ From admin SSH, return to the trusted installer directory and run the resume com
 After the first successful launch, exit OpenKiosk using its password-protected administrative exit. Log in as the configured kiosk account, not root. From the kiosk account terminal, enter its full Git checkout and run:
 
 ```bash
-cd "$HOME/Projects/MOTUS_KIOSK" && \
+cd "$HOME/Projects/MOTUS_KIOSK_V7" && \
 bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh
 ```
 
@@ -392,7 +392,7 @@ Verify STOP/RESTART from both accounts using the launchers and fresh password-au
 After acceptance checks, resume as admin:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --resume
 ~~~
 
@@ -401,7 +401,7 @@ Expect “Installation checklist complete. Hardware qualification and release ap
 <a id="maintenance"></a>
 ## 8. Maintenance and configuration
 
-For ongoing operations use the [RPi maintenance and recovery guide](5_MAINTENANCE_RPI.md), which retains the detailed service-control, recovery timing, Wi-Fi profile relocation, Avahi, logging, package ownership, updates and optional soak procedures from v038. Keep the [shared configuration](../../../documentation/2_CONFIGURATION_GUIDE.md), [Start Here — customize your kiosk](../../../documentation/1_START_HERE.md), [shared maintenance](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [security](../../../documentation/6_KIOSK_SECURITY.md) authoritative for their topics.
+For ongoing operations use the [RPi maintenance and recovery guide](5_MAINTENANCE_RPI.md), which retains the detailed service-control, recovery timing, Wi-Fi profile relocation, Avahi, logging, package ownership, updates and optional soak procedures from v038. Keep the [shared configuration](../../../documentation/2_CONFIGURATION_GUIDE.md), [Start Here — customize your kiosk](../../../documentation/1_START_HERE.md), [shared maintenance](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [security](../../../documentation/4_KIOSK_SECURITY.md) authoritative for their topics.
 
 The installation wrapper is not an update mechanism. Use the kiosk-owned checkout for ordinary application updates and the separately reviewed admin checkout for privileged maintenance. Keep site-specific files outside the repository. Optional [RPi5 cache maintenance](5_MAINTENANCE_RPI.md#buildcache-wrapper) runs as the kiosk account and is separate from Shiny. No cron job is added automatically.
 
@@ -471,7 +471,7 @@ The coordinator maintains root-owned progress under /var/lib/motus-install/insta
 Use the following from the trusted admin checkout to see recorded status:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK/installation/rpi5/scripts"
+cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh --status
 ~~~
 

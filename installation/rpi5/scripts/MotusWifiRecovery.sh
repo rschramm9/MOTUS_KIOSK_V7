@@ -1,5 +1,5 @@
 #!/bin/bash
-# MOTUS_KIOSK Wi-Fi Recovery Watchdog v001
+# MOTUS_KIOSK_V7 Wi-Fi Recovery Watchdog v001
 
 set -eu
 

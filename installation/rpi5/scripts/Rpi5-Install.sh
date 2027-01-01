@@ -237,7 +237,7 @@ while :; do
         confirm 'Have you observed normal full-screen startup, splash, navigation and authorized SSH access?' || wait_here
         state advance
         echo 'Use the authorized browser exit, change factory browser password before public deployment, and run the status-panel patch as the kiosk account.'
-        printf '  cd ~/Projects/MOTUS_KIOSK\n  bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh\n'
+        printf '  cd ~/Projects/MOTUS_KIOSK_V7\n  bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh\n'
         echo 'Relaunch OpenKiosk and verify the overlay is gone.'
         resume_hint; exit 0;;
       PROFILE-PATCH)
