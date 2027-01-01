@@ -2,30 +2,38 @@
 
 Complete this once on a new SD card, before running any MOTUS_KIOSK_V7 scripts. See the [installation quick-start](4_INSTALLATION_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
 
-## 1. Prepare the hardware and image
+## 1. Prepare the hardware and image an SD card
 
 - Raspberry Pi 5, reliable power supply, adequate cooling, display, keyboard/mouse or touchscreen, and a new SD card with enough space for Raspberry Pi OS, R packages and kiosk data. Keep an Ethernet connection available for administrative recovery where practical.
-- On your Mac or other workstation, install [Raspberry Pi Imager](https://www.raspberrypi.com/software/). See the official [Imager instructions](https://www.raspberrypi.com/documentation/computers/imager.html) for the current screens and OS customisation options. Labels may differ across Imager versions.
+- On your Mac, PC  or other workstation, install [Raspberry Pi Imager](https://www.raspberrypi.com/software/). See the official [Imager instructions](https://www.raspberrypi.com/documentation/computers/imager.html) for the current screens and OS customisation options. Labels may differ across Imager versions.
 - Choose Raspberry Pi 5 as the device. Select **Raspberry Pi OS (64-bit), with desktop, based on Debian 13 (Trixie)**. Do not choose Lite, 32-bit, or plain Debian/Ubuntu. If Imager offers another release as its default, select the correct Trixie image explicitly; do not assume that the latest image is compatible.
-- Select the new SD card as storage. Double-check the target; writing the image erases it. Do not select the accepted working card or your computer's internal drive.
+- Select a new SD card as storage. Use a high-quality 32 Gb SD card
+- Double-check imager's the target is the SD card 
+- > [!WARNING]
+  >
+  > ***Do not select computer's internal or other external drive. writing the image will premanently erase it!***
+
+  
 
 ## 2. Customise before writing
 
-In the OS customisation screens, enter the following values. If using an older Imager or the first-boot setup wizard, set the equivalent values there.
+In the imager's OS customisation screens, enter the following values. If using an older Imager or the first-boot setup wizard, set the equivalent values there.
 
 | Setting | Value |
 |---|---|
-| Hostname | A unique site-appropriate name, e.g. motus-test (letters, digits and hyphens). This is not the kiosk name. |
+| Hostname | A unique site-appropriate name, e.g. **motus-kiosk** (letters, digits and hyphens) for the computer. This is **not** the your motus kiosk name. |
 | User | Exactly **admin**, lowercase. This is the installer and administrative account. |
-| Password | Strong unique admin password, stored securely. The separate kiosk Linux password is requested later by the installer. |
+| Password | Strong unique admin password, stored securely. The separate kiosk user Linux password is requested later by the installer. |
 | Localisation | Correct country, time zone, keyboard layout and Wi-Fi regulatory country. |
 | Network | Intended Wi-Fi credentials or Ethernet. Do not reuse an old saved network accidentally. |
 | SSH | Enable authorized remote administration; use an appropriate supported authentication method and keep recovery access. Do not enable unnecessary public remote access. |
 | Desktop | Use the standard Raspberry Pi desktop; keep Labwc/Wayland. Do not choose X11 or another desktop environment for this qualification. |
 
-Do not create MOTUS_USER (or another dedicated kiosk account) in Imager. The installer creates it in phase ACCOUNT. Raspberry Pi Connect and optional remote desktop products are not required.
+**Do not create MOTUS_USER (or another dedicated kiosk account) in Imager. Only create the admin account** 
 
-Write and verify the image. Eject the card, insert it into the Pi and boot. Complete any remaining first-boot wizard questions as admin. Confirm the graphical desktop is available. If a reboot is requested during base OS setup, complete it before bootstrap.
+- Write and verify the image. 
+- Eject the card, then insert it into the Pi and boot. Complete any remaining first-boot wizard questions as administrator.
+- Confirm the graphical desktop is available. 
 
 > [!WARNING]
 >
@@ -35,7 +43,7 @@ Write and verify the image. Eject the card, insert it into the Pi and boot. Comp
 
 ## 3. Verify the base OS and access
 
-Open a terminal on the Pi as admin:
+Open a terminal on the RPi desktop as admin.
 
 ~~~bash
 whoami
@@ -57,15 +65,17 @@ echo "$XDG_CURRENT_DESKTOP"
 
 Expect Wayland and the Raspberry Pi Labwc desktop; an SSH terminal may report tty instead. Do not change the session based on an SSH-only environment variable.
 
-From your Mac, substitute the actual hostname:
+From another computer's terminal window ( OSX = iTerm or Windows = cmd.exe), substitute the actual hostname:
 
 ~~~bash
-ssh admin@motus-test.local
+ssh admin@kiosk-rpi.local
 ~~~
 
-If the name is not advertised yet, use the actual IPv4 address; Avahi is installed and verified during bootstrap. Confirm SSH and sudo work. If SSH reports a changed host key after reimaging a test card, independently verify the Pi identity before removing the specific obsolete known-host entry. Never ignore an unexplained host-key change.
+If the hostname name is not advertised yet, use the actual IPv4 address you discovered from the "ip -4 -br address" command above,  (hostname recognition is verified during an upcoming step which should correct any missing recognition). 
 
-Test physical keyboard, touchscreen/mouse, display and internet access. Check the Pi's time. On-screen keyboard suppression and system/EEPROM update belong to phase UPDATE after bootstrap, not a duplicate procedure here.
+Confirm SSH and sudo work. If SSH reports a changed host key after reimaging a test card, independently verify the Pi identity before removing the specific obsolete known-host entry. Never ignore an unexplained host-key change.
+
+Test physical keyboard, touchscreen/mouse, display and internet access. Check the Pi's time.
 
 ## 4. Continue
 
