@@ -1,14 +1,18 @@
 # MOTUS_KIOSK_V7 Raspberry Pi 5 — installation quick-start
 
-**Installer v025 development candidate / master guide v039.** Fresh Raspberry Pi OS 64-bit (Trixie), Pi 5, Labwc/Wayland only. Keep the accepted working SD card untouched. This procedure is for experimental fresh-card qualification, not an existing kiosk upgrade. The v025 hardware acceptance is pending.
+> [!WARNING]
+>
+> This procedure is for fresh-card installation only - not for an existing kiosk upgrade. 
+
+Complete all steps of 1_RPI_START_HERE.md before proceeding.
 
 Have the [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) available on your workstation. Each phase below matches the guide pointer displayed by the installer. If a script reports a failure, stop and read its reference; do not blindly rerun.
 
 ## A. Prepare and bootstrap
 
-1. Complete [Raspberry Pi OS setup](3_SETUP_FOR_RPI5.md). Log in as admin and verify SSH and local desktop.
-2. Confirm the reviewed v025 source and matching documentation are committed/pushed to GitHub main by the maintainer. The ZIP is for source integration, not the installation source.
-3. On the Pi as admin, download, inspect, then run the trusted bootstrap. If curl is absent, install it as described in [§2.1 BOOTSTRAP](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-bootstrap).
+1. Complete 1_RPI_START_HERE.md
+2.  Log in as admin and verify SSH and local desktop.
+3. On the Pi as admin, download, inspect, then run the trusted bootstrap as shown below. If curl is absent, install it as described in [§2.1 BOOTSTRAP](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-bootstrap). of the master_installation_ guide
 
 ~~~bash
 cd "$HOME"
@@ -16,10 +20,9 @@ curl -fL -o Rpi5-Bootstrap.sh \
   https://raw.githubusercontent.com/rschramm9/MOTUS_KIOSK_V7/main/installation/rpi5/scripts/Rpi5-Bootstrap.sh
 ~~~
 
-Stop if download fails. Inspect the script and verify the expected source before running:
+Stop if download fails - else run:
 
 ~~~bash
-less Rpi5-Bootstrap.sh
 bash "$HOME/Rpi5-Bootstrap.sh"
 ~~~
 

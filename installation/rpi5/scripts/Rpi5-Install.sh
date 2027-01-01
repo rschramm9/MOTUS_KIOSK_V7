@@ -192,8 +192,8 @@ if [[ $mode == start ]]; then
     for path in /etc/motus-kiosk/install.conf /etc/systemd/system/motus-shiny.service "$BASE/system-update-boot-id" "$BASE/credentials.json" /opt/motus/R-library; do
         if sudo test -e "$path" || sudo test -L "$path"; then die "Existing installation artifact: $path. Fresh SD only."; fi
     done
-    echo 'Fresh dedicated SD only. Desktop setup removes Music, Templates, Pictures, Videos and Public, including contents, from both accounts.'
-    confirm 'Have you preserved the working SD card and backed up any needed files on this experimental card?' || exit 10
+    echo 'Fresh dedicated SD card only.'
+    confirm 'Have you backed up any needed files on this SD card?' || exit 10
     state init
 fi
 while :; do

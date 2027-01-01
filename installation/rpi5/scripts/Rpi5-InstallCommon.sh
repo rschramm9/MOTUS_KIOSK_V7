@@ -34,9 +34,11 @@ motus_valid_email(){
 motus_prompt_kiosk_identity(){
     local confirmation
     motus_prompt_separator
-    printf 'Enter a name for this MOTUS KIOSK.\n'
+    printf 'Enter the name for this MOTUS KIOSK.\n'
     echo 'Use 4 to 12 ASCII letters (A-Z, a-z), digits (0-9), hyphens or underscores.'
     echo 'No spaces. Capitalization is preserved.'
+    echo 'Make it useful and compact - perhaps representing your organization.'
+    echo 'eg. for Ankeny Hill Nature Center, I used AHNC'
     while :; do
         IFS= read -r -p 'Kiosk name: ' KIOSK_NAME || return 1
         motus_valid_kiosk_name "$KIOSK_NAME" && break

@@ -27,7 +27,7 @@ if [[ -e /etc/motus-kiosk/install.conf || -L /etc/motus-kiosk/install.conf ]]; t
 else
     if [[ -z $requested ]]; then
         motus_prompt_separator
-        IFS= read -r -p 'Kiosk username [MOTUS_USER]: ' requested || exit 10
+        IFS= read -r -p 'Enter Kiosk account username [MOTUS_USER]: ' requested || exit 10
         requested=${requested:-MOTUS_USER}
     fi
     motus_valid_name "$requested" || { echo 'Invalid kiosk username.' >&2; exit 1; }
