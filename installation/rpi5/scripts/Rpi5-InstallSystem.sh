@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MOTUS_KIOSK_V7 Raspberry Pi OS Trixie installer — v025 development
-# Run from the admin-owned Git checkout, installation/rpi5/scripts: bash Rpi5-InstallSystem.sh update|prepare|activate
+# Invoked by the installed motus-install launcher.
 set -Eeuo pipefail
 
 MODE=${1:-}
@@ -51,7 +51,9 @@ esac
 trap 'finish_report "$?"' EXIT
 
 [[ $MODE == update || $MODE == prepare || $MODE == activate ]] || die "Usage: bash $0 update|prepare|activate"
-[[ $(id -un) == "$ADMIN_NAME" ]] || die "Run as $ADMIN_NAME (not root, not $USER_NAME)."
+caller=$(id -un)
+[[ $caller == admin || $caller == "$USER_NAME" ]] || die 'Run as admin or the configured kiosk user, without sudo.'
+[[ "$SCRIPT_DIR" == /usr/local/lib/motus-kiosk/installer/scripts ]] || die 'Use the installed motus-install --resume command.'
 sudo -v
 motus_check_install_revision "$SCRIPT_DIR" || exit 1
 [[ $(uname -m) == aarch64 ]] || die 'This experiment targets aarch64 Raspberry Pi OS.'
@@ -168,7 +170,7 @@ update(){
     echo 'Reboot and resume only as directed by the installation wrapper.'
   else
     echo 'NEXT: sudo reboot; reconnect as admin; then:'
-    echo 'cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts" && bash Rpi5-InstallSystem.sh prepare'
+    echo 'After reboot, run motus-install --resume'
   fi
 }
 
@@ -260,7 +262,9 @@ KIOSK_PY
 }
 
 prepare(){
-  motus_verify_credentials "$SCRIPT_DIR" "$(git -C "$SCRIPT_DIR" rev-parse HEAD)" || die "Account password setup incomplete. See master guide ACCOUNT (v039 §2.2)."
+  local revision
+  revision=$(motus_installer_revision "$SCRIPT_DIR") || die "Approved installer revision is unavailable."
+  motus_verify_credentials "$SCRIPT_DIR" "$revision" || die "Account password setup incomplete. See master guide ACCOUNT (v039 §2.2)."
   log 'Install general tools, R and development libraries'
   sudo apt-get update
   sudo apt-get install -y git curl wget build-essential pkg-config acl swaybg util-linux \
@@ -384,6 +388,8 @@ RSCRIPT
   fi
 
   log 'Create admin RStudio desktop launcher and PCManFM preference'
+  sudo -H -u "$ADMIN_NAME" bash -s <<'ADMIN_DESKTOP'
+set -euo pipefail
   mkdir -p "$HOME/Desktop" "$HOME/.config/pcmanfm/default"
   cat > "$HOME/Desktop/RStudio.desktop" <<'EOF'
 [Desktop Entry]
@@ -410,6 +416,7 @@ c.set('config','quick_exec','1')
 with p.open('w') as f: c.write(f)
 PY
   desktop-file-validate "$HOME/Desktop/RStudio.desktop"
+ADMIN_DESKTOP
 
   log "Initialize $KIOSK_NAME and startup.cfg without overwriting existing work"
   configure_named_kiosk prepare || die 'Named kiosk configuration failed; inspect the preceding error.'

@@ -114,6 +114,43 @@ for name in ('Rpi5-Install.sh','Rpi5-InstallState.py'):
     assert name in (root/'Rpi5-Bootstrap.sh').read_text()
 print('PASS: wrapper/bootstrap integration and phase reference coverage (guide v039 numbering)')
 
+# Exercise the installed entry point without creating /usr/local files or doing privileged work.
+with tempfile.TemporaryDirectory() as directory:
+    home = Path(directory)
+    installed = home/'installer'/'scripts'
+    installed.mkdir(parents=True)
+    launcher = installed/'Rpi5-Install.sh'
+    test_wrapper = wrapper.replace('/usr/local/lib/motus-kiosk/installer/scripts', str(installed))
+    platform_start = test_wrapper.index('[[ $(uname -m)')
+    platform_end = test_wrapper.index('(( $# <= 1 ))', platform_start)
+    launcher.write_text(test_wrapper[:platform_start] + test_wrapper[platform_end:])
+    (installed/'Rpi5-InstallCommon.sh').write_text(
+        'motus_load_config(){ KIOSK_USER=FIELD_KIOSK; }\n'
+        'motus_installer_revision(){ printf "%s\\n" "$REVISION"; }\n'
+    )
+    commands = home/'bin'
+    commands.mkdir()
+    for name, code in {
+        'id': 'case "$1" in -u) echo 1000;; -un) echo "$CALLER";; esac',
+        'readlink': 'echo "$RESOLVED"',
+        'sudo': ('case "$1" in -v) exit 0;; python3) '
+                 'echo "UPDATE PENDING FIELD_KIOSK 1001 - -";; *) exit 99;; esac'),
+        'git': 'exit 99',
+    }.items():
+        command = commands/name
+        command.write_text('#!/bin/bash\n' + code + '\n')
+        command.chmod(0o755)
+    for caller, code in [('admin', 0), ('FIELD_KIOSK', 0), ('other', 1)]:
+        env = {**os.environ, 'PATH': f"{commands}:{os.environ['PATH']}",
+               'CALLER': caller, 'RESOLVED': str(launcher), 'REVISION': rev}
+        result = subprocess.run(['bash', str(launcher), '--status'], env=env,
+                                capture_output=True, text=True)
+        assert result.returncode == code, (caller, result.stdout, result.stderr)
+        if code == 0:
+            assert 'Recorded phase: UPDATE' in result.stdout
+            assert 'motus-install --resume' in result.stdout
+print('PASS: installed status uses the approved revision for either account without a second Git checkout')
+
 # Verify the exact existing profile writer and new read-only verification against a fixture.
 profile_script=(root/'Rpi5-PatchOpenKioskStatusPanel.sh').read_text()
 profile_py=profile_script.split("<<'PY'\n",1)[1].rsplit('\nPY',1)[0]

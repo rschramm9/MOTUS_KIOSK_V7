@@ -34,6 +34,8 @@ bash Rpi5-Install.sh
 
 Confirm fresh-card/backup eligibility. Enter the Linux kiosk username (default MOTUS_USER), hidden password twice, kiosk name (4–12 ASCII letters, digits, dash or underscore) and administrator email twice. This Linux password is now set here, not during prepare. See [§2.2 ACCOUNT](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-account) and [§2.3 checkout verification](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#account-checkout).
 
+After ACCOUNT completes, log in as either account and run `motus-install --resume` to start UPDATE. The kiosk account has permanent password-protected sudo. If testing from a fresh kiosk login, run `sudo -k` and `sudo -v` to confirm it asks for the kiosk password.
+
 Review the system upgrade preview and decide whether to stage the available EEPROM update. Address any on-screen keyboard warning before rebooting. See [§2.4 UPDATE](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-update).
 
 After UPDATE completes successfully, reboot deliberately:
@@ -44,11 +46,10 @@ sudo reboot
 
 ## C. Resume — UPDATE-REBOOT, PREPARE
 
-Reconnect as admin:
+Reconnect as admin or the configured kiosk user:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
 Inspect the displayed update/EEPROM and failed-unit results. At the physical admin desktop, confirm keyboard/touch operation and that the on-screen keyboard no longer opens. Confirm only when checked. See [§2.5 UPDATE-REBOOT](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-update-reboot).
@@ -84,8 +85,7 @@ Expected: header only, no LISTEN row. See [§4 SHINY-CHECK](MOTUS_KIOSK_RPi5_Ins
 ## E. Resume — ACTIVATE, DESKTOP
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
 Confirm the manual test. Approve activation. Expect active Shiny, HTTP readiness and verified LightDM autologin. Approve desktop setup only after preserving any needed files: Music, Templates, Pictures, Videos and Public (including contents) are removed from both accounts on a fresh card. **Do not reboot between activation and desktop configuration.** See [§5 ACTIVATE](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-activate) and [§6 DESKTOP](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-desktop).
@@ -98,11 +98,10 @@ sudo reboot
 
 ## F. Resume — FINAL-REBOOT, PROFILE-PATCH
 
-Expect automatic login, splash and correct full-screen OpenKiosk without a first-run wizard. From an admin SSH terminal:
+Expect automatic login, splash and correct full-screen OpenKiosk without a first-run wizard. From an SSH terminal as either maintenance account:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
 Confirm first startup checks only after observing them. See [§7.1 FINAL-REBOOT](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-final-reboot).
@@ -118,18 +117,19 @@ Relaunch OpenKiosk and confirm the status overlay is hidden. See [§7.2 PROFILE-
 
 ## G. Resume — ACCEPTANCE
 
-From admin SSH, run the same resume command and confirm the profile and final checks. Complete the full [§7.3 ACCEPTANCE checklist](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance), including both accounts, persistent XDG directory cleanup, Firefox/RStudio, sudo, authorized access, security, inactivity, appropriate network/watchdog and kiosk UI. Record unresolved checks separately. Expect installation checklist complete, not automatic release approval.
+From either account, run the same resume command and confirm the profile and final checks. Complete the full [§7.3 ACCEPTANCE checklist](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance), including both accounts, persistent XDG directory cleanup, Firefox/RStudio, sudo, authorized access, security, inactivity, appropriate network/watchdog and kiosk UI. Record unresolved checks separately. Expect installation checklist complete, not automatic release approval.
 
 To see recorded progress (not a live health audit):
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --status
+motus-install --status
 ~~~
 
 If a phase was cancelled before irreversible changes, resume can ask to retry. If a phase is marked FAILED or RUNNING after interruption, stop; this candidate does not provide an automatic retry/skip/reset. See [Appendix A7 — Wrapper recovery](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#trouble-wrapper).
 
 ## After installation
+
+- [Optional bootstrap checkout cleanup](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#post-install-cleanup).
 
 - Configure site content using the [shared configuration guide](../../../documentation/2_CONFIGURATION_GUIDE.md) and [Start Here — customize your kiosk](../../../documentation/1_START_HERE.md). Keep site files outside Git.
 - Review [shared security](../../../documentation/4_KIOSK_SECURITY.md) and the [RPi deployment checks](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance).

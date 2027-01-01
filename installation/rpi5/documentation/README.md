@@ -19,14 +19,13 @@ cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
 bash Rpi5-Install.sh
 ~~~
 
-When instructed, perform the manual check or deliberate reboot, reconnect as admin and run:
+ACCOUNT stops after installing the protected resume launcher. Start UPDATE with the command below as admin or the configured kiosk user. Use it again after each manual checkpoint or reboot.
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
-Recorded progress: bash Rpi5-Install.sh --status. Do not use direct phase commands in addition to the wrapper. Cancelled pre-modification phases can be explicitly retried; failed/interrupted phases require review, not automatic replay. See [Appendix A7](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#trouble-wrapper).
+Recorded progress is available with `motus-install --status` after handoff. Do not use direct phase commands in addition to the wrapper. Cancelled pre-modification phases can be explicitly retried; failed/interrupted phases require review, not automatic replay. See [Appendix A7](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#trouble-wrapper).
 
 ## Source responsibilities
 

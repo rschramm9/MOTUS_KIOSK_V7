@@ -4,7 +4,7 @@
 
 **Runtime baseline v024/v025 development candidate — 28 December 2026.** This is the platform-specific operational reference for a successfully installed Pi. The new wrapper does not change the qualified runtime design. Use the [quick-start](4_INSTALLATION_RPI.md) and [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) for fresh installation. Never rerun fresh-install phases to perform routine maintenance.
 
-Use authorized admin SSH or the password-protected kiosk maintenance desktop. Keep both maintenance accounts and the admin-owned Git checkout protected. See the [shared maintenance guide](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [shared kiosk security](../../../documentation/4_KIOSK_SECURITY.md) for cross-platform procedures.
+Use authorized admin SSH or the password-protected kiosk maintenance desktop. Keep both password-protected maintenance accounts protected. See the [shared maintenance guide](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [shared kiosk security](../../../documentation/4_KIOSK_SECURITY.md) for cross-platform procedures.
 
 ## 1. Shiny start, stop, restart and desktop launchers
 
@@ -87,7 +87,7 @@ sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" pull --ff-only && \
 sudo systemctl restart motus-shiny.service
 ```
 
-For an intentional installer or privileged maintenance update, separately review and update the admin-owned checkout as `admin` (`git -C "$HOME/Projects/MOTUS_KIOSK_V7" pull --ff-only`). Review its script changes before executing them. A Git pull alone does not change the installed system configuration, root-owned helper, services or desktop launchers. Do not rerun the fresh-install phases merely to update the running application.
+A Git pull updates the kiosk application checkout. For system configuration, use the relevant maintenance procedure below. The installed `motus-install` launcher is for fresh installation and recorded status.
 
 **Backups/recovery:** The system script saves selected original configuration files as `.pre-motus.bak`. The desktop script preserves `/usr/lib/OpenKiosk/openkiosk.cfg.original`, `/etc/lightdm/lightdm.conf.backup`, the Labwc autostart `.bak` and PCManFM `.pre-motus.bak` (when their originals existed). Before restoring, inspect the specific file and do not blindly overwrite later user edits.
 
@@ -141,14 +141,54 @@ For rollback, inspect the original `autostart.pre-motus-v020` backups in `/etc/x
 
 The desktop installer applies the validated Wi-Fi power-saving policy and installs the recovery watchdog after desktop security. It disables Wi-Fi power saving by default for continuously AC-powered kiosks. NetworkManager applies the policy on the next activation or reboot. It is not necessary to disable IPv6, change DNS servers, pin a BSSID or restart NetworkManager.
 
-If the Pi is connected by Wi-Fi during installation, the installer automatically selects the active wlan0 profile UUID, records it in the root-owned `/etc/motus-kiosk/wifi-recovery.conf` and enables the watchdog. For Ethernet-only installations the runtime is installed but the timer is not enabled. To configure Wi-Fi later, connect to the intended network and run from the trusted admin-owned checkout:
+If the Pi is connected by Wi-Fi during installation, the installer automatically selects the active wlan0 profile UUID, records it in the root-owned `/etc/motus-kiosk/wifi-recovery.conf` and enables the watchdog. For Ethernet-only installations the runtime is installed but the timer is not enabled. To configure Wi-Fi after installation, connect to the intended network and use the procedure below.
+
+<a id="configure-the-watchdog-from-the-kiosk-checkout"></a>
+### Configure the watchdog from the kiosk checkout
+
+Run these commands from a local or SSH terminal as either maintenance account. List the saved profiles and confirm the UUID of the active Wi-Fi connection:
 
 ```bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-sudo bash Rpi5-ConfigureWifiRecovery.sh
+nmcli -f NAME,UUID,TYPE,AUTOCONNECT connection show
+nmcli -g GENERAL.CON-UUID device show wlan0
 ```
 
-To explicitly choose a saved profile, first list profiles with `nmcli -f NAME,UUID,TYPE,AUTOCONNECT connection show`, then append `--profile UUID` using the actual Wi-Fi profile UUID. Do not copy UUIDs from other installations. Rerun after replacing the configured profile. The script checks the selected profile type, interface binding and autoconnect. It does not read passwords or create Wi-Fi profiles. Ensure the saved credentials permit unattended reconnection.
+Use the UUID of the intended saved Wi-Fi profile. The helper checks the profile type, interface binding and autoconnect setting. It uses the saved credentials for unattended reconnection.
+
+Export the five required files from the kiosk account's committed checkout into a private admin-owned directory. The systemd service, timer and watchdog will run with root privileges, so review all five exported files against the approved GitHub revision before running the configuration script.
+
+```bash
+(
+    set -e
+    source /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh
+    motus_load_config
+    # Read the live checkout path so this also works on older installations.
+    checkout=$(systemctl show motus-shiny.service -p WorkingDirectory --value)
+    test -n "$checkout"
+    prefix=installation/rpi5
+    stage=$(mktemp -d "$HOME/motus-wifi.XXXXXXXX")
+    mkdir "$stage/scripts" "$stage/resources"
+
+    revision=$(sudo -H -u "$KIOSK_USER" git -C "$checkout" rev-parse --verify HEAD)
+    for file in scripts/Rpi5-ConfigureWifiRecovery.sh scripts/MotusWifiRecovery.sh \
+        resources/motus-wifi-recovery.service resources/motus-wifi-recovery.timer \
+        resources/99-motus-wifi-powersave.conf; do
+        sudo -H -u "$KIOSK_USER" git -C "$checkout" show "$revision:$prefix/$file" \
+            > "$stage/$file"
+    done
+    printf 'Review revision %s and files in %s\n' "$revision" "$stage"
+)
+```
+
+After review, substitute the printed directory and the confirmed profile UUID and run:
+
+```bash
+WIFI_STAGE='/home/admin/motus-wifi.REPLACE_ME'
+WIFI_UUID='REPLACE_WITH_PROFILE_UUID'
+sudo bash "$WIFI_STAGE/scripts/Rpi5-ConfigureWifiRecovery.sh" --profile "$WIFI_UUID"
+```
+
+Expect `PASS: Wi-Fi recovery configured`. The helper installs the recovery components, records the selected UUID and enables and starts the timer. The admin-owned staging directory is temporary and can be removed after verification.
 
 The watchdog is a root-owned oneshot service, `motus-wifi-recovery.service`, run by `motus-wifi-recovery.timer` 60 seconds after boot and 30 seconds after each completion. It retries the saved profile with a 30-second connection timeout only when wlan0 is disconnected (state 30), NetworkManager is active, the radio is enabled, and device/profile autoconnect is enabled. It leaves healthy or connecting interfaces alone and respects administrative disconnection. It does not change routing, DNS, profiles or Shiny. It does not detect a link that remains associated but has broken DNS or upstream connectivity.
 
@@ -210,14 +250,9 @@ The result must be a nonempty UUID, not '--'. After confirming it belongs to the
 sudo nmcli connection modify uuid "$WIFI_UUID" \
     connection.autoconnect yes \
     connection.autoconnect-retries 0
-
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-sudo bash Rpi5-ConfigureWifiRecovery.sh --profile "$WIFI_UUID"
 ```
 
-Run from the trusted admin-owned installer checkout. The configuration helper installs the standard Wi-Fi recovery components, replaces the old watchdog UUID and enables and starts its timer. The explicit UUID prevents accidentally selecting the previously configured network. Expect 'PASS: Wi-Fi recovery configured'.
-
-An alternative, once successfully connected to the destination Wi-Fi, is to run `sudo bash Rpi5-ConfigureWifiRecovery.sh` without arguments. It selects the currently active wlan0 profile. Do not use this automatic selection while disconnected, because the helper may reuse its old configuration.
+Follow [Configure the watchdog from the kiosk checkout](#configure-the-watchdog-from-the-kiosk-checkout) using the confirmed destination UUID. Expect `PASS: Wi-Fi recovery configured`.
 
 The original Wi-Fi profile can remain saved for future use. If it should no longer be used, review the saved profiles and disable autoconnect for that specific old profile after the new connection has been verified. Before handing a kiosk to another organization, remove private credentials from the installer network using the appropriate NetworkManager or Netplan configuration procedure; do not remove the new profile.
 

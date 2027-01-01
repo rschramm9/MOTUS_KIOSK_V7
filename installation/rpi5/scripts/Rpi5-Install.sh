@@ -1,11 +1,12 @@
 #!/bin/bash
-# v025 development — admin-run fresh-card coordinator; no automatic reboot.
+# Fresh-card coordinator with an installed resume entry point.
 set +x
 set -Eeuo pipefail
-DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+DIR=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+INSTALLED=/usr/local/lib/motus-kiosk/installer/scripts
 BASE=/var/lib/motus-install
 die(){ printf '\nERROR: %s\n' "$*" >&2; exit 1; }
-[[ $(id -un) == admin && $(id -u) != 0 ]] || die 'Run as admin, without sudo.'
+[[ $(id -u) != 0 ]] || die 'Run without sudo; the installer prompts for authorization.'
 [[ $(uname -m) == aarch64 && -r /proc/device-tree/model &&
    $(tr -d '\0' </proc/device-tree/model) == Raspberry\ Pi\ 5* ]] || die 'Expected ARM64 Raspberry Pi 5.'
 [[ $(. /etc/os-release; printf '%s' "${VERSION_CODENAME:-}") == trixie ]] || die 'Expected Trixie.'
@@ -13,11 +14,18 @@ die(){ printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 mode=${1:-start}
 case "$mode" in start|--resume|--status) ;; *) die 'Usage: bash Rpi5-Install.sh [--resume|--status]' ;; esac
 source "$DIR/Rpi5-InstallCommon.sh"
-revision=$(motus_admin_checkout_revision "$DIR") || exit 1
+if [[ $DIR == "$INSTALLED" ]]; then
+    [[ $mode != start ]] || die 'Use motus-install --resume or --status.'
+    motus_load_config || exit 1
+    caller=$(id -un)
+    [[ $caller == admin || $caller == "$KIOSK_USER" ]] || die 'Use the admin or configured kiosk account.'
+else
+    [[ $(id -un) == admin ]] || die 'Start bootstrap as admin.'
+    [[ $(git -C "$DIR" remote get-url origin) == https://github.com/rschramm9/MOTUS_KIOSK_V7.git ]] || die 'Unexpected installer origin.'
+    [[ $(git -C "$DIR" status --porcelain --untracked-files=all) == '' ]] || die 'Installer checkout is not clean.'
+fi
+revision=$(motus_installer_revision "$DIR") || exit 1
 [[ $revision =~ ^[0-9a-f]{40}$ ]] || die 'Invalid approved revision.'
-[[ $(git -C "$DIR" remote get-url origin) == https://github.com/rschramm9/MOTUS_KIOSK_V7.git ]] || die 'Unexpected installer origin.'
-[[ $(git -C "$DIR" status --porcelain --untracked-files=all) == '' ]] || die 'Installer checkout is not clean.'
-[[ -f "$DIR/Rpi5-InstallState.py" && ! -L "$DIR/Rpi5-InstallState.py" && -O "$DIR/Rpi5-InstallState.py" ]] || die 'Unsafe state helper.'
 sudo -v
 state(){ sudo python3 "$DIR/Rpi5-InstallState.py" "$1" "$revision" "${@:2}"; }
 boot(){ cat /proc/sys/kernel/random/boot_id; }
@@ -26,7 +34,13 @@ get_state(){
     row=$(state get) || die 'Cannot read verified progress. See master guide v039 A7. Wrapper recovery.'
     read -r phase status bound_user bound_uid recorded_boot result <<<"$row"
 }
-resume_hint(){ printf '\nAs admin, from the trusted installer directory:\n  cd "%s"\n  bash Rpi5-Install.sh --resume\n' "$DIR"; }
+resume_hint(){
+    if [[ $phase == ACCOUNT ]]; then
+        printf '\nAs admin, resume from the bootstrap directory:\n  cd "%s"\n  bash Rpi5-Install.sh --resume\n' "$DIR"
+    else
+        printf '\nAs admin or the configured kiosk user, run:\n  motus-install --resume\n'
+    fi
+}
 guide(){
     # Stable section identifiers correspond to v039 master guide anchors.
     case "$1" in
@@ -43,7 +57,7 @@ guide(){
       DONE) ref='7.3 ACCEPTANCE — Final installation checks (#phase-acceptance)'; trouble='8. Maintenance and configuration (#maintenance)';;
       *) die 'Unknown phase reference.';;
     esac
-    printf 'Reference: Master Installation Guide v039 — %s\nGuide: docs/MOTUS_KIOSK_RPi5_Installation_Guide_v039.md (Word edition also available)\nTroubleshooting: %s\nWrapper recovery: A7. Wrapper recovery (#trouble-wrapper)\n' "$ref" "$trouble"
+    printf 'Reference: Master Installation Guide v039 — %s\nGuide: installation/rpi5/documentation/MOTUS_KIOSK_RPi5_Installation_Guide_v039.md (Word edition also available)\nTroubleshooting: %s\nWrapper recovery: A7. Wrapper recovery (#trouble-wrapper)\n' "$ref" "$trouble"
 }
 heading(){
     printf '\n============================================================\n PHASE %s — %s\n============================================================\n' "$phase" "$1"
@@ -58,12 +72,18 @@ confirm(){
 }
 wait_here(){ printf '\nCheckpoint not complete. No later phase will run.\n'; guide "$phase"; resume_hint; exit 0; }
 verify_account(){
-    [[ $(motus_admin_checkout_revision "$DIR") == "$revision" ]] &&
+    [[ $(motus_installer_revision "$DIR") == "$revision" ]] &&
     motus_load_config && motus_require_kiosk_identity &&
     motus_check_install_revision "$DIR" &&
     motus_verify_credentials "$DIR" "$revision" &&
     [[ -r "$APP_DIR/global.R" && -x "$APP_DIR" ]] &&
     sudo -H -u "$KIOSK_USER" test -r "$APP_DIR/kiosks/DEFAULT/kiosk.cfg"
+}
+verify_handoff(){
+    verify_account &&
+    [[ $(motus_installer_revision "$INSTALLED") == "$revision" ]] &&
+    [[ $(readlink -f /usr/local/bin/motus-install) == "$INSTALLED/Rpi5-Install.sh" ]] &&
+    [[ -x /usr/local/bin/motus-install ]]
 }
 verify_binding(){
     verify_account || die 'Account, credential or revision check failed.'
@@ -182,7 +202,13 @@ while :; do
         echo 'Installation completion previously recorded. No installation actions performed.'
         exit 0
     fi
-    if [[ $phase != ACCOUNT ]]; then verify_binding; fi
+    if [[ $DIR == "$INSTALLED" ]]; then
+        [[ $phase != ACCOUNT ]] || die 'Account handoff is incomplete. Review progress from the bootstrap directory.'
+        verify_binding
+    elif [[ $phase != ACCOUNT ]]; then
+        resume_hint
+        exit 0
+    fi
     case "$status" in
       RUNNING|FAILED) guide "$phase"; die "Recorded phase $phase is $status. Inspect original output and master guide; no blind retry. For this development version use a fresh SD if phase completion cannot be established.";;
       CANCELLED) confirm "Previous $phase was cancelled. Retry the phase?" || exit 10;;
@@ -190,7 +216,11 @@ while :; do
     case "$phase" in
       ACCOUNT)
         heading 'Kiosk account and identity'
-        run_phase verify_account bash "$DIR/Rpi5-SetupKioskAccount.sh";;
+        run_phase verify_handoff bash "$DIR/Rpi5-SetupKioskAccount.sh"
+        get_state
+        echo 'Account handoff complete. The admin sparse checkout can now be retired.'
+        resume_hint
+        exit 0;;
       UPDATE)
         heading 'System update and EEPROM'
         run_phase verify_update bash "$DIR/Rpi5-InstallSystem.sh" update
@@ -254,7 +284,7 @@ while :; do
         systemctl --failed
         confirm 'Have you completed the master guide acceptance checklist (both accounts, Firefox/RStudio, sudo, XDG, security, inactivity, network/watchdog and administrative recovery), and recorded any outstanding coverage?' || wait_here
         state advance
-        echo 'Installation checklist complete. Hardware qualification and release approval remain separate.'
+        echo 'Installation checklist complete. Optional cleanup is in Master Installation Guide §7.4.'
         exit 0;;
       *) die 'Unexpected phase.';;
     esac

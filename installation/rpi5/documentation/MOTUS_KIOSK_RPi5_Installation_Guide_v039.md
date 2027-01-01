@@ -46,7 +46,7 @@ Use this guide for fresh-card installation and troubleshooting. The [quick-start
 | Browser | OpenKiosk 115.20.0, launched from Labwc autostart; Firefox for manual diagnostics only |
 | Global browser preferences | `/usr/lib/OpenKiosk/openkiosk.cfg` from `Rpi5-OpenKiosk.cfg` |
 
-**Installer source:** [MOTUS_KIOSK_V7 GitHub repository](https://github.com/rschramm9/MOTUS_KIOSK_V7), main, installation/rpi5/scripts/. The versioned archive is for source integration and tracking; do not install from the extracted ZIP. Privileged installation phases run from the protected admin checkout. The kiosk-owned checkout is used for the application and non-privileged profile/BuildCache tasks.
+**Installer source:** [MOTUS_KIOSK_V7 GitHub repository](https://github.com/rschramm9/MOTUS_KIOSK_V7), main, installation/rpi5/scripts/. The versioned archive is for source integration and tracking; do not install from the extracted ZIP. After ACCOUNT, privileged phases run from the protected installed files. The kiosk-owned checkout is used for the application and non-privileged profile/BuildCache tasks.
 
 The Shiny service, Labwc browser supervisor and optional Wi-Fi watchdog remain independent. The wrapper runs only during installation; it does not become a service. Systemd restarts unexpected Shiny exits, the supervisor handles browser readiness and browser recovery, and NetworkManager/watchdog handles association. Local HTTP 200 does not prove remote data availability or a functioning Shiny session. See [shared architecture](7_SYSTEM_ARCHITECTURE_DESIGN.md) and [RPi runtime maintenance](5_MAINTENANCE_RPI.md).
 
@@ -75,7 +75,7 @@ The bootstrap verifies the account, Pi 5, ARM64 and Trixie, and refuses an exist
 
 On failure, read the stage-specific ERROR and original command output. Do not proceed. For APT locks, allow active package transactions to finish; inspect `systemctl status packagekit.service` and stop PackageKit temporarily only if idle. Never delete lock files or kill an active package manager. APT messages about available upgrades are normal; full upgrades occur later. For Avahi errors, inspect `systemctl status avahi-daemon` and `sudo journalctl -u avahi-daemon`. For clone failures check network, GitHub access and disk space. Any partial checkout is preserved; inspect it manually before retrying, and never delete existing work blindly. A revision mismatch requires review of both checkouts, not an automatic pull. No Motus.org access is required for bootstrap.
 
-Record and compare the approved full Git revision. Keep both checkouts at that revision until installation is complete. See [Appendix A1](#trouble-hostname) and [A2](#trouble-repository) for problems.
+Record and compare the approved full Git revision. Keep the kiosk checkout at the approved revision until installation is complete. See [Appendix A1](#trouble-hostname) and [A2](#trouble-repository) for problems.
 
 <a id="phase-account"></a>
 ### 2.2 ACCOUNT — Kiosk account and identity
@@ -93,7 +93,7 @@ Inputs are visually separated. Choose the dedicated Linux username (press Enter 
 
 Kiosk names are 4–12 ASCII characters, A–Z, a–z, 0–9, hyphen or underscore; case is preserved, no spaces and no default. Motus.org requires the contact email for communication about the kiosk. Common unquoted ASCII email addresses are accepted with exact case-sensitive confirmation; unusual quoted or internationalized addresses are not supported. Format checking is not delivery verification.
 
-The script creates the dedicated account, sets its Linux password through stdin, verifies password status and sudo group membership, and records credential setup with the account UID and approved revision. Never print, record or publish the password. Login and sudo access must be verified with a fresh session after installation. An untracked existing account is refused; do not silently repurpose an existing account or reset its password.
+The script creates the dedicated account, sets its Linux password through stdin, verifies password status and permanent, password-protected sudo group membership, and records credential setup with the account UID and approved revision. Never print, record or publish the password. Login and sudo access must be verified with a fresh session after installation. An untracked existing account is refused; do not silently repurpose an existing account or reset its password.
 
 The three identity fields KIOSK_USER, KIOSK_NAME and KIOSK_ADMIN_EMAIL are stored in root-owned /etc/motus-kiosk/install.conf, locally readable. Keep the real contact and credentials out of public logs and Git. The root-owned installation helper is /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh. Legacy maintenance config remains readable; this is not a migration tool.
 
@@ -105,21 +105,21 @@ motus_load_config && printf 'User=%s\nHome=%s\nProject=%s\nKiosk=%s\n' \
     "$KIOSK_USER" "$KIOSK_HOME" "$APP_DIR" "$KIOSK_NAME"
 ~~~
 
-The wrapper continues to UPDATE on successful account/checkout setup; do not launch the phase scripts concurrently.
+ACCOUNT stops at the handoff. The launcher and phase files are installed under /usr/local/lib/motus-kiosk/installer. Run motus-install --resume as either account to start UPDATE. Use a fresh login for the kiosk account so its permanent sudo membership takes effect.
 
 <a id="account-checkout"></a>
 ### 2.3 Application checkout verification
 
 ACCOUNT clones the full application as the selected kiosk user, verifies required files, clean Git status, ownership and matching admin/kiosk revision, then grants admin traversal and read ACLs. No manual clone or script staging is needed. A partial clone is preserved on failure. Do not delete or pull over it, and do not reinitialize a partial account. See [A2](#trouble-repository) and [A7](#trouble-wrapper).
 
-From the trusted admin checkout, if diagnosis is needed:
+After handoff, use the installed launcher if diagnosis is needed:
 
 ~~~bash
 source /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh
-motus_load_config && motus_check_install_revision "$PWD"
+motus-install --status
 ~~~
 
-Expect the same full Git hash recorded at bootstrap. Before privileged commands always return to the admin-owned checkout, not the kiosk-owned full checkout. Use the installed helper to restore account variables in new terminals. After installation, the kiosk user's copy may be used for non-privileged tasks such as the profile patch and BuildCache.
+Expect the same full Git hash recorded at bootstrap. Use the installed motus-install launcher for privileged installation phases. Either account authenticates to sudo with its own password. Use the installed helper to restore account variables in new terminals. After installation, the kiosk user's copy may be used for non-privileged tasks such as the profile patch and BuildCache.
 
 <a id="phase-update"></a>
 ### 2.4 UPDATE — System update and EEPROM
@@ -142,8 +142,7 @@ The wrapper stops after UPDATE and prints the resume command. Resolve warnings b
 Reconnect after the deliberate reboot as admin:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
 The wrapper verifies that the boot ID changed and matches the recorded update marker; it prints the kernel, EEPROM status, failed units and upgradable packages. Inspect the results and resolve unexpected failures.
@@ -232,11 +231,10 @@ sudo ss -ltnp '( sport = :8081 )'
 
 **Expected:** only the header/no `LISTEN` row. If a process is listening, stop it and repeat the check.
 
-When the port is free, return to the admin checkout and run:
+When the port is free, run the installed launcher as either account:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
 Confirm that the manual UI worked and record any remote-data limitations. Do not confirm based on HTTP status alone.
@@ -265,7 +263,7 @@ sudo lightdm --show-config 2>&1 | \
 
 **Fresh-card warning:** Desktop setup removes Music, Templates, Pictures, Videos and Public (including contents) from both admin and the configured kiosk account, if those directories exist. Preserve needed files before proceeding. Other home directories are retained; the cleanup runs as each account owner and skips symlinks or non-directory entries. The installer initializes missing per-account XDG directory settings and maps MUSIC, TEMPLATES, PICTURES, VIDEOS and PUBLICSHARE to the home directory before deletion, preventing first-login recreation while retaining other XDG assignments. After reboot, verify both accounts still lack the five unwanted directories.
 
-The wrapper continues directly to DESKTOP once activation is verified, without rebooting. Read the cleanup warning and approve only on a dedicated fresh card. This runs Rpi5-InstallDesktop.sh as admin from the trusted checkout; its administrative operations use sudo explicitly.
+The wrapper continues directly to DESKTOP once activation is verified, without rebooting. Read the cleanup warning and approve only on a dedicated fresh card. This runs Rpi5-InstallDesktop.sh from the protected installed files; either account can authenticate to sudo.
 
 The script checks the service and browser installation, installs the global `Rpi5-OpenKiosk.cfg` as `/usr/lib/OpenKiosk/openkiosk.cfg` with a one-time `.original` backup, configures LightDM and configures the system and kiosk Labwc autostart for desktop suppression, three validated splash images and continuous runtime HTTP/browser recovery. It **also retains the previous desktop script's PCManFM `quick_exec=1` preference** and preserves a backup of an existing PCManFM file. The script creates an RStudio desktop launcher for the configured kiosk account and Shiny service-control launchers (Stop Server and Restart Server) for both the configured kiosk account and `admin`, without altering the separate `admin` RStudio launcher or application/profile archives.
 
@@ -325,7 +323,7 @@ sudo lightdm --show-config 2>&1 | \
 
 Confirm SSH access and verify both Firefox shortcuts via authorized desktop access; Firefox must not start automatically. Confirm visually that navigation shortcuts, password-protected exit, inactive-session reset (5 minutes) and the 10-second warning behave as intended. `Shift+F9` may be used for exit in the tested configuration. Any remaining browser warnings should be interpreted in light of actual kiosk behavior.
 
-From admin SSH, return to the trusted installer directory and run the resume command. The wrapper checks a changed boot ID, service/desktop prerequisites and that OpenKiosk runs as the configured account. Confirm the observed startup and authorized access. It stops before PROFILE-PATCH.
+From either account, run motus-install --resume. The wrapper checks a changed boot ID, service/desktop prerequisites and that OpenKiosk runs as the configured account. Confirm the observed startup and authorized access. It stops before PROFILE-PATCH.
 
 <a id="phase-profile-patch"></a>
 ### 7.2 PROFILE-PATCH — OpenKiosk status-panel patch
@@ -339,7 +337,7 @@ bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh
 
 The patch discovers registered OpenKiosk profiles under the account's home, refuses unsafe paths and live browser processes, backs up existing files, hides the status panel via managed CSS, and enables legacy profile stylesheets. Restart OpenKiosk and verify the URL overlay is gone. No explicit profile arguments are needed. Do not patch Firefox profiles.
 
-Change the separate OpenKiosk factory administrative password before public deployment; keep credentials out of logs. Use the authenticated exit and relaunch procedure. From admin SSH resume the wrapper after visually verifying the overlay is hidden. The wrapper calls the same patch script with --verify as the kiosk account; this is a read-only check of managed CSS and user.js. Do not confuse file verification with visual acceptance.
+Change the separate OpenKiosk factory administrative password before public deployment; keep credentials out of logs. Use the authenticated exit and relaunch procedure. From either account resume the wrapper after visually verifying the overlay is hidden. The wrapper calls the same patch script with --verify as the kiosk account; this is a read-only check of managed CSS and user.js. Do not confuse file verification with visual acceptance.
 
 <a id="phase-acceptance"></a>
 ### 7.3 ACCEPTANCE — Final installation checks
@@ -348,7 +346,7 @@ Complete these checks on the experimental card. Enter Yes at the wrapper's final
 
 | Area | Required observed result |
 | --- | --- |
-| Identity / ownership | Correct username and kiosk name; both checkout revisions match; correct admin and kiosk ownership; cache writable as kiosk account. Confirm sudo after fresh kiosk login; no passwordless sudo introduced. |
+| Identity / ownership | Correct username and kiosk name; the kiosk revision matches the approved installer revision; correct admin and kiosk ownership; cache writable as kiosk account. Confirm sudo after fresh kiosk login; no passwordless sudo introduced. |
 | Application / UI | All 26 packages available; manual test passed; port 8081 free before activate; correct Home/map/receiver, languages and actual detections when remote data is available. |
 | Service / recovery | Enabled active motus-shiny.service, actual process UID equals kiosk user, HTTP 200, normal splash/browser and correct inactivity behavior. |
 | Desktop / maintenance | Firefox and RStudio on both accounts, Stop/Restart Server launchers, authorized browser exit and SSH, appropriate local controls. Test default language/opening page/receiver reset. |
@@ -389,21 +387,32 @@ Expect root-owned OpenKiosk and no unexpected writable-file findings, masked sle
 
 Verify STOP/RESTART from both accounts using the launchers and fresh password-authenticated sudo, and test keyboard restriction and applicable TS01–TS20 gestures with local recovery access. Verify 15-minute idle display and browser reset (5 minutes, 10-second warning); the application inactivity mechanism remains independent. Monitor reconnection and local recovery from service stop/start and abnormal browser exit are controlled qualification tasks, not ordinary public operation. Use [maintenance recovery checks](5_MAINTENANCE_RPI.md#runtime-supervisor) on a separate test setup, then restore production timing. Repeat RStudio library checks in §3, including package access by both users, and test imported kiosk/cache ownership and a non-default kiosk path as appropriate on the experimental system.
 
-After acceptance checks, resume as admin:
+After acceptance checks, resume as either account:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --resume
+motus-install --resume
 ~~~
 
-Expect “Installation checklist complete. Hardware qualification and release approval remain separate.” Use --status to see the recorded completion. Optional BuildCache scheduling and soak diagnostics are not installed by the wrapper. Record actual commit, versions, date, card and observed results. Deployment requires the separate release gate in Appendix B.
+Expect “Installation checklist complete. Optional cleanup is in Master Installation Guide §7.4.” Use --status to see the recorded completion. Optional BuildCache scheduling and soak diagnostics are not installed by the wrapper. Record actual commit, versions, date, card and observed results. Deployment requires the separate release gate in Appendix B.
+
+<a id="post-install-cleanup"></a>
+### 7.4 Optional post-installation cleanup
+
+Once `motus-install --status` reports DONE and COMPLETE, sign in as `admin` and inspect the bootstrap checkout with:
+
+~~~bash
+git -C "$HOME/Projects/MOTUS_KIOSK_V7" status --short
+git -C "$HOME/Projects/MOTUS_KIOSK_V7" log --oneline origin/main..HEAD
+~~~
+
+If both commands succeed with no output and you have saved any ignored files you need, move **admin's** `~/Projects/MOTUS_KIOSK_V7` to Trash from the admin desktop. You can also retire this checkout as soon as the account handoff has completed and `motus-install --status` shows UPDATE. The kiosk-owned checkout, installed resume files and progress record stay in place. The downloaded bootstrap script in admin's home can also be moved to Trash.
 
 <a id="maintenance"></a>
 ## 8. Maintenance and configuration
 
 For ongoing operations use the [RPi maintenance and recovery guide](5_MAINTENANCE_RPI.md), which retains the detailed service-control, recovery timing, Wi-Fi profile relocation, Avahi, logging, package ownership, updates and optional soak procedures from v038. Keep the [shared configuration](../../../documentation/2_CONFIGURATION_GUIDE.md), [Start Here — customize your kiosk](../../../documentation/1_START_HERE.md), [shared maintenance](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [security](../../../documentation/4_KIOSK_SECURITY.md) authoritative for their topics.
 
-The installation wrapper is not an update mechanism. Use the kiosk-owned checkout for ordinary application updates and the separately reviewed admin checkout for privileged maintenance. Keep site-specific files outside the repository. Optional [RPi5 cache maintenance](5_MAINTENANCE_RPI.md#buildcache-wrapper) runs as the kiosk account and is separate from Shiny. No cron job is added automatically.
+The installation wrapper is not an update mechanism. Use the kiosk-owned checkout for ordinary application updates and follow the Raspberry Pi maintenance guide for privileged maintenance. Keep site-specific files outside the repository. Optional [RPi5 cache maintenance](5_MAINTENANCE_RPI.md#buildcache-wrapper) runs as the kiosk account and is separate from Shiny. No cron job is added automatically.
 
 ## Appendix A — Troubleshooting
 
@@ -426,7 +435,7 @@ getfacl "$APP_DIR"
 
 The system script establishes project and kiosk ACLs during `prepare` and verifies them again in `activate`. It intentionally grants `admin` full named-user ACL access to the dedicated kiosk account home, without making files world-readable.
 
-If the installer rejects a mismatched Git revision, run `git rev-parse HEAD` in the admin checkout and `sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" rev-parse HEAD` in the kiosk checkout. Inspect `git status --short` in both (as the respective owners). Do not use `sudo git pull` or force-reset either working tree. If the installer rejects an unprotected admin checkout, confirm that it belongs to admin and restrict its top-level directory to mode 700. The kiosk application checkout must remain a separate full checkout.
+If the installer rejects a mismatched Git revision, compare the approved revision shown by `motus-install --status` with `sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" rev-parse HEAD` in the kiosk checkout. Inspect `git status --short` as the kiosk owner. Do not use `sudo git pull` or force-reset either working tree. If the installer rejects an unprotected admin checkout, confirm that it belongs to admin and restrict its top-level directory to mode 700. Keep the kiosk application as the full checkout.
 
 <a id="trouble-shiny"></a>
 ### A3. Shiny not HTTP-ready
@@ -468,11 +477,10 @@ Confirm `Rpi5-OpenKiosk.cfg` is adjacent to the desktop installer and its conten
 
 The coordinator maintains root-owned progress under /var/lib/motus-install/install-progress.json and a separate credential marker at credentials.json. These records bind progress to the machine, approved revision and (after setup) the configured account UID/name. They do not contain passwords, hashes or email. The update boot-ID marker and desktop checkpoint require deliberate new boots. A lock prevents concurrent wrapper invocations. Do not edit or remove these files to bypass a failure.
 
-Use the following from the trusted admin checkout to see recorded status:
+After handoff, use the following from either account to see recorded status:
 
 ~~~bash
-cd "$HOME/Projects/MOTUS_KIOSK_V7/installation/rpi5/scripts"
-bash Rpi5-Install.sh --status
+motus-install --status
 ~~~
 
 | Condition | Safe action |
@@ -480,7 +488,7 @@ bash Rpi5-Install.sh --status
 | Manual checkpoint waiting | Complete the displayed checks and invoke --resume. If a check fails, do not confirm. |
 | CANCELLED (exit 10) | For a child phase cancelled before irreversible changes, correct the reason and explicitly approve the retry on --resume. An unapproved desktop cleanup or manual gate stays pending. |
 | RUNNING left by interruption, FAILED | Inspect original output and referenced section. This candidate stops; there is no generic failed-phase adoption, reset, skip, rollback or automatic rerun. Preserve evidence and use a separate fresh SD if safe completion cannot be established. |
-| Revision or account mismatch | Inspect both checkouts and saved identity. Do not pull during installation, reset a checkout, alter state or reset an existing account. |
+| Revision or account mismatch | Inspect the approved revision, kiosk checkout and saved identity. Do not pull during installation, reset a checkout, alter state or reset an existing account. |
 | Reboot missing / wrong time | Complete the expected deliberate reboot only after preceding success. An unexpected reboot between activation and desktop setup needs administrative review. |
 | COMPLETE | Recorded installation checklist finished. Do not run fresh-install phases again. Use maintenance procedures for routine operations. |
 

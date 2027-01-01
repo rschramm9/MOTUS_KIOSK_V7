@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # MOTUS_KIOSK_V7 desktop configuration — Raspberry Pi 5 / Debian 13
-# v024 fresh installation and persistent XDG home-directory cleanup; run as admin from trusted Git checkout.
+# v024 fresh installation and persistent XDG home-directory cleanup; invoked by the installed motus-install launcher.
 set -Eeuo pipefail
-trap 'echo "ERROR: Desktop configuration did not complete. No reboot has been initiated. Correct the error and rerun: bash Rpi5-InstallDesktop.sh" >&2' ERR
+trap 'echo "ERROR: Desktop configuration did not complete. No reboot has been initiated. Inspect the recorded phase and the original error before resuming" >&2' ERR
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
@@ -17,7 +17,9 @@ LIGHTDM=/etc/lightdm/lightdm.conf
 printf '\nMOTUS_KIOSK — automated desktop and OpenKiosk configuration\n'
 printf 'Run after system installation, Shiny service setup and OpenKiosk 115 installation.\n'
 printf 'No manual OpenKiosk configuration is required.\n\n'
-[[ $(id -un) == admin ]] || fail 'Run this script as admin (without sudo).'
+caller=$(id -un)
+[[ $caller == admin || $caller == "$KIOSK_USER" ]] || fail 'Run as admin or the configured kiosk user, without sudo.'
+[[ "$SCRIPT_DIR" == /usr/local/lib/motus-kiosk/installer/scripts ]] || fail 'Use the installed motus-install --resume command.'
 id "$KIOSK_USER" >/dev/null || fail 'Create kiosk account first.'
 [[ $(getent passwd "$KIOSK_USER" | cut -d: -f6) == "$KIOSK_HOME" ]] || fail 'Unexpected kiosk account home directory.'
 sudo -H -u "$KIOSK_USER" test -d "$KIOSK_HOME" || fail 'kiosk account home directory not found.'

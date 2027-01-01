@@ -1,5 +1,5 @@
 #!/bin/bash
-# v023 — install the validated Wi-Fi recovery runtime from the trusted admin checkout.
+# v023 — install the validated Wi-Fi recovery runtime from the reviewed installer files.
 set -Eeuo pipefail
 export LC_ALL=C
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
@@ -7,7 +7,7 @@ DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 DEVICE=wlan0
 CONF=/etc/motus-kiosk/wifi-recovery.conf
 die(){ echo "ERROR: $*" >&2; exit 1; }
-[[ $EUID == 0 ]] || die 'Run with sudo from the trusted admin checkout.'
+[[ $EUID == 0 ]] || die 'Run with sudo from the reviewed installer files.'
 [[ $# == 0 || ( $# == 2 && $1 == --profile ) ]] || die 'Usage: sudo bash Rpi5-ConfigureWifiRecovery.sh [--profile UUID]'
 UUID=${2:-}
 for f in MotusWifiRecovery.sh ../resources/motus-wifi-recovery.service ../resources/motus-wifi-recovery.timer ../resources/99-motus-wifi-powersave.conf; do

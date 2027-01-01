@@ -118,16 +118,29 @@ motus_admin_checkout_revision(){
     revision=$(git -C "$repo" rev-parse --verify HEAD) || return 1
     printf '%s\n' "$revision"
 }
+motus_installer_revision(){
+    local dir=$1 installed=/usr/local/lib/motus-kiosk/installer
+    if [[ $dir == "$installed/scripts" ]]; then
+        motus_secure_path "$installed" dir &&
+        motus_secure_path "$dir" dir &&
+        motus_secure_path "$installed/revision" file &&
+        cat "$installed/revision"
+    else
+        motus_admin_checkout_revision "$dir"
+    fi
+}
+
 motus_check_install_revision(){
-    local admin_revision kiosk_revision status
-    admin_revision=$(motus_admin_checkout_revision "$1") || return 1
+    local approved_revision kiosk_revision status
+    approved_revision=$(motus_installer_revision "$1") || return 1
+    [[ $approved_revision =~ ^[0-9a-f]{40}$ ]] || return 1
     kiosk_revision=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" rev-parse --verify HEAD) || {
-        motus_error 'Kiosk Git checkout missing; complete section 2 of Master Installation Guide v039, BOOTSTRAP / ACCOUNT (§2).'; return 1; }
-    [[ $admin_revision == "$kiosk_revision" ]] || {
-        motus_error "Git revision mismatch: admin=$admin_revision kiosk=$kiosk_revision. Review both before continuing."; return 1; }
+        motus_error 'Kiosk Git checkout missing; see Master Installation Guide §2.3.'; return 1; }
+    [[ $approved_revision == "$kiosk_revision" ]] || {
+        motus_error "Git revision mismatch: approved=$approved_revision kiosk=$kiosk_revision. See Master Installation Guide A7."; return 1; }
     status=$(sudo -H -u "$KIOSK_USER" git -C "$APP_DIR" status --porcelain --untracked-files=all -- installation/rpi5) || return 1
     [[ -z $status ]] || { motus_error 'Kiosk installer directory has uncommitted changes; review before installing.'; return 1; }
-    printf 'Installer and application Git revision: %s\n' "$admin_revision"
+    printf 'Installer and application Git revision: %s\n' "$approved_revision"
 }
 
 # LightDM writes --show-config to stderr on Raspberry Pi OS Trixie.

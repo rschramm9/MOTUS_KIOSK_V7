@@ -76,7 +76,7 @@ sudo install -d -o root -g root -m 0755 /usr/local/lib/motus-kiosk
 sudo install -o root -g root -m 0644 "$DIR/Rpi5-InstallCommon.sh" /usr/local/lib/motus-kiosk/Rpi5-InstallCommon.sh
 printf 'Kiosk account: %s\nHome: %s\nPrimary group: %s\nProject: %s\n' "$KIOSK_USER" "$KIOSK_HOME" "$KIOSK_GROUP" "$APP_DIR"
 printf 'Kiosk name: %s\n' "$KIOSK_NAME"
-printf 'Account, kiosk identity, password and sudo membership established. Use a fresh login to authenticate.\n'
+printf 'Account, kiosk identity, password and permanent sudo membership established. Use a fresh login to authenticate.\n'
 
 STEP='application checkout'
 printf '\n==> %s\n' "$STEP"
@@ -102,9 +102,36 @@ sudo setfacl -m u:admin:--x "$KIOSK_HOME" "$KIOSK_HOME/Projects" || die 'Cannot 
 sudo setfacl -R -m u:admin:rX "$APP_DIR" || die 'Cannot grant admin read access to application.'
 [[ -r $APP_DIR/global.R && -x $APP_DIR ]] || die 'Admin cannot access application after ACL setup.'
 motus_check_install_revision "$DIR" || die 'Final revision verification failed.'
+# Keep only the approved files needed by later privileged phases, without Git metadata.
+install_resume_files(){
+    local runtime=/usr/local/lib/motus-kiosk destination stage file
+    destination=$runtime/installer
+    sudo test ! -e "$destination" && sudo test ! -L "$destination" || return 1
+    sudo test ! -e /usr/local/bin/motus-install && sudo test ! -L /usr/local/bin/motus-install || return 1
+
+    stage=$(sudo mktemp -d "$runtime/.installer.XXXXXXXX") || return 1
+    sudo install -d -o root -g root -m 0755 "$stage/scripts" "$stage/resources" || return 1
+    for file in Rpi5-Install.sh Rpi5-InstallCommon.sh Rpi5-InstallState.py Rpi5-InstallSystem.sh \
+        Rpi5-InstallDesktop.sh Rpi5-ConfigureAutostart.py Rpi5-SecureKioskDesktop.sh \
+        Rpi5-ConfigureWifiRecovery.sh MotusWifiRecovery.sh Rpi5-LabwcAutostart.sh Rpi5-KioskAutostart.sh; do
+        sudo install -o root -g root -m 0755 "$DIR/$file" "$stage/scripts/$file" || return 1
+    done
+    for file in Rpi5-OpenKiosk.cfg Rpi5-Startup.conf MotusKioskLoading.png MotusKioskConnecting.png \
+        MotusKioskUnavailable.png 99-motus-wifi-powersave.conf motus-wifi-recovery.service \
+        motus-wifi-recovery.timer; do
+        sudo install -o root -g root -m 0644 "$DIR/../resources/$file" "$stage/resources/$file" || return 1
+    done
+    printf '%s\n' "$revision" | sudo tee "$stage/revision" >/dev/null || return 1
+    sudo chmod 0644 "$stage/revision" && sudo chmod 0755 "$stage" || return 1
+    sudo mv -nT -- "$stage" "$destination" && sudo test ! -e "$stage" || return 1
+    sudo ln -s -- "$destination/scripts/Rpi5-Install.sh" /usr/local/bin/motus-install
+}
+STEP='install protected resume launcher'
+install_resume_files || die 'Cannot install the protected launcher. Review the partial installation before retrying.'
+
 printf '\nACCOUNT AND APPLICATION SETUP SUCCESS\n'
 if [[ ${MOTUS_INSTALL_COORDINATED:-0} == 1 ]]; then
     echo 'Return to the installation wrapper for the next step.'
 else
-    echo 'NEXT (standalone manual procedure): bash Rpi5-InstallSystem.sh update'
+    echo 'Start with the coordinated wrapper so it can record the account handoff.'
 fi
