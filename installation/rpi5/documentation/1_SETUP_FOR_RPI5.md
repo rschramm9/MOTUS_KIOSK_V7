@@ -1,6 +1,6 @@
 # Raspberry Pi 5 OS preparation
 
-**For v025 development installation, guide v039.** Complete this once on a new SD card, before running any MOTUS_KIOSK_V7 scripts. See the [installation quick-start](4_INSTALLATION_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
+Complete this once on a new SD card, before running any MOTUS_KIOSK_V7 scripts. See the [installation quick-start](4_INSTALLATION_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
 
 ## 1. Prepare the hardware and image
 
@@ -26,6 +26,12 @@ In the OS customisation screens, enter the following values. If using an older I
 Do not create MOTUS_USER (or another dedicated kiosk account) in Imager. The installer creates it in phase ACCOUNT. Raspberry Pi Connect and optional remote desktop products are not required.
 
 Write and verify the image. Eject the card, insert it into the Pi and boot. Complete any remaining first-boot wizard questions as admin. Confirm the graphical desktop is available. If a reboot is requested during base OS setup, complete it before bootstrap.
+
+> [!WARNING]
+>
+>  I have found that on first bootup of a newly imaged SD card, the RPi does not connect the debian desktop - presenting a black screen.  I have needed to unplug and re-plug in the micro-HDMI cable at the RPi5.
+
+
 
 ## 3. Verify the base OS and access
 
