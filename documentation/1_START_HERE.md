@@ -43,9 +43,9 @@ The kiosk installation path if very different depending on which computer and op
 | Install on Raspberry Pi 5 | `installations/rpi/documentation/` |
 | Install on Windows | `installations/windows/documentation/` |
 | Install on macOS | Documentation pending |
-| Customize your kiosk | `documentation/Customization_Guide.md` |
-| Configure your kiosk | `documentation/Configuration_Guide.md` |
-| Review kiosk security considerations | `documentation/Kiosk_Security` |
+| Customize your kiosk | `documentation/3_Customization_Guide.md` |
+| Configure your kiosk | `documentation/2_Configuration_Guide.md` |
+| Review kiosk security considerations | `documentation/4_Kiosk_Security` |
 | Read the license and Motus Collaboration Policies | — |
 | Find kiosk maintenance tips and tricks | — |
 | Find miscellaneous resources | — |

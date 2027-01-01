@@ -56,7 +56,7 @@ Below is the approximate sequence I saw and followed on first boot of my Intel N
    3. When Cortana asks "Let Cortana help you" Choose "Not Now"
 
 6. Eventually get auto-logged in - it may ask you to browse with 'Microsoft Edge' - choose "Maybe Later"
-7. Click the lower-left corner ‘Start Window’ icon:  ![Figure1](./md_images/FR_StartWindowIcon.png)
+7. Click the lower-left corner ‘Start Window’ icon:  ![Figure1](./images/FR_StartWindowIcon.png)
     Hover over the logged-in person icon - it should show the user you are logged in as -  it and then pick ‘Change account settings’  *Verify It says you are a local account and an Administrator*
 
 #### Main 2.0 - Connection to Wireless Network
@@ -295,7 +295,7 @@ If visiible - delete Cortana Icon from taskbar (right-click and uncheck 'Show Co
 
 #### A1.3.   Cleanup the ‘Start Window’
 
- Click the lower-left corner ‘Start Window’ icon to raise the "Start Panel":  ![Figure1](./md_images/FR_StartWindowIcon.png)
+ Click the lower-left corner ‘Start Window’ icon to raise the "Start Panel":  ![Figure1](./images/FR_StartWindowIcon.png)
 
 
 Un-pin all the bloat-ware from the Start Window by right-clicking each one and selecting ‘Unpin from start’ for each (if present):
@@ -423,17 +423,17 @@ You can turn off the updates for undefined times or permanently as well. You nee
 
 **A2.2.**  Type “**Services.msc**” and click **OK** to open the list of services.
 
-![Figure1](./md_images/FR_AutoUpdate_ServicesMsc.png)
+![Figure1](./images/FR_AutoUpdate_ServicesMsc.png)
 
 **A2.3**.** It will open the list of all services. Scroll and find “**Windows Update**” service. Right-click on it and select “**Properties**“.
 
-![Figure1](./md_images/FR_AutoUpdate_WindowsUpdate.png)
+![Figure1](./images/FR_AutoUpdate_WindowsUpdate.png)
 
 You will get the Windows Update service panel of properties.
 
 **A2.4.** From the "General" tab, “Startup Type” dropdown, select “**Disabled**” and click on “**Apply**” then “**OK**“.
 
-![Figure1](./md_images/FR_AutoUpdate_WindowsUpdateProperties.png)
+![Figure1](./images/FR_AutoUpdate_WindowsUpdateProperties.png)
 
 You may need to restart the Windows to make the changes effective. This will stay effective until you enable the service again.
 
@@ -453,19 +453,19 @@ At any time if you want to manually update Windows 10 then select the startup ty
 
 If you have Windows 10 Professional, you can change this option using a Group Policy. To do so, first click the Start Button and start typing “gpedit”. Select “Edit Group Policy” from the results.
 
-![Figure1](./md_images/FR_Lockscreen_gpedit.png)
+![Figure1](./images/FR_Lockscreen_gpedit.png)
 
 Select “Computer Configuration > Administrative Templates” and then double-click “Control Panel.”
 
-![Figure1](./md_images/FR_Lockscreen_AdminTemplates.png)
+![Figure1](./images/FR_Lockscreen_AdminTemplates.png)
 
 
 Now, double-click “Personalization.”  ***NOTE: IF YOU DON’T SEE either ‘Personalization’ or the ‘Do not display lockscreen’ options… immeadiately proceed to A3.2 of this section***
 
-![Figure1](./md_images/FR_Lockscreen_Personalization.png)
+![Figure1](./images/FR_Lockscreen_Personalization.png)
 
 Double-click “Do Not Display the Lock Screen” and then select “Enabled” on the pop-up menu. Click “OK” when you’re done.
-![Figure1](./md_images/FR_Lockscreen_DoNotDisplayEnabled.png)
+![Figure1](./images/FR_Lockscreen_DoNotDisplayEnabled.png)
 
 
 That should do it.  You’ll no longer see the lock screen before the sign-in screen.
@@ -490,7 +490,7 @@ You probably need to add a key to the registry… as per: https://www.lifewire.c
 
 Your regedit window should now look like this:
 
-![Figure1](./md_images/FR_Lockscreen_regedit.png)
+![Figure1](./images/FR_Lockscreen_regedit.png)
 
  
 

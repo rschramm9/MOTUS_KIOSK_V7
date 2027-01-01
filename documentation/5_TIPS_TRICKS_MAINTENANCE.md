@@ -46,17 +46,6 @@ In case you detect a tags at your local receiver, and the flight map of those ta
 
 ### 5.0 - Suspect Detections Filter
 
-~~Starting with MOTUS_KIOSK Version 5.1.0  I have introduced an experimental attempt at filtering wild point "suspect" detection data. This feature can be turned on by setting the kiosk.cfg parameter EnableSuspectDetectionFilter to 1.  Enabling this feature currently places a checkbox on the ReceiverDetections panel so the user can toggle it on and off to see the filter effect. Disabling this feature hides the checkbox and bypasses all filtering logic.~~  
-
-~~Another kiosk.cfg parameter "VelocitySuspectMetersPerSecond" parameter is currently used as the upper limit to bird's horizontal flight velocity.~~
-
-```
-EnableSuspectDetectionFilter=1
-VelocitySuspectMetersPerSecond=55
-```
-
-~~Currently the algorithm is very unsophisticated and will hopefully be subject to improvements in future releases.~~  
-
 Suspect detections filter was depercated in Version 6 and removed in Version 7  
 
 
