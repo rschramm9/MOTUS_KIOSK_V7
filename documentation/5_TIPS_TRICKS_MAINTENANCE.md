@@ -1,6 +1,6 @@
 # Tips, Tricks and Maintenance for Motus Kiosk
 
-### For the MOTUS Nature Center Kiosk App v6.1.0
+### For the MOTUS Nature Center Kiosk App V7.x
 
 ### Who do I talk to?
 
@@ -64,4 +64,6 @@ One approach to consider to improve responsiveness is to build a subset of the m
 
 ***WARNING: Over-use of BuildCache may result in restrictions or a block placed on your kiosk's access to data.***  
 
-BuildCache setup is different between MSWindows and linux variants such as Raspberry Pi 5  See the installation/<platform>/documentation folder for the BUILDCACHE.md file for your platform
+BuildCache setup is different between MSWindows and linux variants such as Raspberry Pi 5 
+
+See the folder:  installation/<platform>/documentation for the BUILDCACHE.md file that matches your platform
