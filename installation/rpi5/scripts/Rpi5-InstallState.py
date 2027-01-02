@@ -11,8 +11,8 @@ import tempfile
 
 BASE = Path('/var/lib/motus-install')
 PHASES = ('ACCOUNT', 'UPDATE', 'UPDATE-REBOOT', 'PREPARE', 'SHINY-CHECK',
-          'ACTIVATE', 'DESKTOP', 'FINAL-REBOOT', 'PROFILE-PATCH', 'ACCEPTANCE', 'DONE')
-MANUAL = {'UPDATE-REBOOT', 'SHINY-CHECK', 'FINAL-REBOOT', 'PROFILE-PATCH', 'ACCEPTANCE'}
+          'ACTIVATE', 'DESKTOP', 'FINAL-REBOOT', 'PROFILE-PATCH', 'FULLSCREEN-REBOOT', 'ACCEPTANCE', 'DONE')
+MANUAL = {'UPDATE-REBOOT', 'SHINY-CHECK', 'FINAL-REBOOT', 'PROFILE-PATCH', 'FULLSCREEN-REBOOT', 'ACCEPTANCE'}
 STATUSES = {'READY', 'RUNNING', 'WAITING', 'FAILED', 'CANCELLED', 'COMPLETE'}
 HEX = re.compile(r'[0-9a-f]{40}')
 BOOT = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
@@ -114,9 +114,9 @@ def transition(s, action, boot, *args):
             s.update(user=args[0], uid=int(args[1]))
         else:
             require(not args, 'Unexpected arguments')
-        if phase in ('UPDATE-REBOOT','FINAL-REBOOT'):
+        if phase in ('UPDATE-REBOOT','FINAL-REBOOT','FULLSCREEN-REBOOT'):
             require(s['boot'] and s['boot'] != boot, 'A deliberate reboot is still required')
-        if phase in ('UPDATE','ACTIVATE','DESKTOP'):
+        if phase in ('UPDATE','ACTIVATE','DESKTOP','PROFILE-PATCH'):
             s['boot'] = boot
         s['history'].append({'phase': phase, 'at': timestamp()})
         next_phase = PHASES[PHASES.index(phase)+1]

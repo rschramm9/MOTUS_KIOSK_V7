@@ -10,13 +10,13 @@ scripts = Path(__file__).resolve().parent
 docs = scripts.parent/'documentation'
 master = docs/'MOTUS_KIOSK_RPi5_Installation_Guide_v039.md'
 word = master.with_suffix('.docx')
-quick = docs/'4_INSTALLATION_RPI.md'
-osguide = docs/'3_SETUP_FOR_RPI5.md'
+quick = docs/'2_INSTALLATION_QUICKSTART_RPI.md'
+osguide = docs/'1_RPI_START_HERE.md'
 maintenance = docs/'5_MAINTENANCE_RPI.md'
 wrapper = (scripts/'Rpi5-Install.sh').read_text()
 anchors = dict(re.findall(r'<a id="([a-z0-9-]+)"></a>\n#+ (.+)', master.read_text()))
 phases = ('ACCOUNT','UPDATE','UPDATE-REBOOT','PREPARE','SHINY-CHECK','ACTIVATE','DESKTOP',
-          'FINAL-REBOOT','PROFILE-PATCH','ACCEPTANCE','DONE')
+          'FINAL-REBOOT','PROFILE-PATCH','FULLSCREEN-REBOOT','ACCEPTANCE','DONE')
 guide = 'guide(){'+wrapper.split('guide(){',1)[1].split('heading(){',1)[0]
 for phase in phases:
     output = subprocess.check_output(['bash','-c','die(){ exit 1; }; '+guide+'\nguide "$1"','_',phase],text=True)

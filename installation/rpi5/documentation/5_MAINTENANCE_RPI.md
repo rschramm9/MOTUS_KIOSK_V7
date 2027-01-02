@@ -2,7 +2,7 @@
 
 > Existing installations may still use the previous checkout directory. Run `systemctl show motus-shiny.service -p WorkingDirectory --value` to find the live checkout. Use that path in maintenance commands and the kiosk crontab until the installation is migrated.
 
-**Runtime baseline v024/v025 development candidate — 28 December 2026.** This is the platform-specific operational reference for a successfully installed Pi. The new wrapper does not change the qualified runtime design. Use the [quick-start](4_INSTALLATION_RPI.md) and [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) for fresh installation. Never rerun fresh-install phases to perform routine maintenance.
+**Runtime baseline v024/v025 development candidate — 28 December 2026.** This is the platform-specific operational reference for a successfully installed Pi. The new wrapper does not change the qualified runtime design. Use the [quick-start](2_INSTALLATION_QUICKSTART_RPI.md) and [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) for fresh installation. Never rerun fresh-install phases to perform routine maintenance.
 
 Use authorized admin SSH or the password-protected kiosk maintenance desktop. Keep both password-protected maintenance accounts protected. See the [shared maintenance guide](../../../documentation/5_TIPS_TRICKS_MAINTENANCE.md) and [shared kiosk security](../../../documentation/4_KIOSK_SECURITY.md) for cross-platform procedures.
 

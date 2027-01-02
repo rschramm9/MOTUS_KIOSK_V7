@@ -4,7 +4,7 @@
 
 Raspberry Pi OS 64-bit (Debian 13 / Trixie), ARM64, Labwc/Wayland.
 
-Use this guide for fresh-card installation and troubleshooting. The [quick-start](4_INSTALLATION_RPI.md) is the primary command sequence; this guide explains each step and its acceptance checks. Begin with [Raspberry Pi OS preparation](3_SETUP_FOR_RPI5.md). Keep the accepted working SD card and evidence physically separate. Do not run these phases on a production kiosk.
+Use this guide for fresh-card installation and troubleshooting. The [quick-start](2_INSTALLATION_QUICKSTART_RPI.md) is the primary command sequence; this guide explains each step and its acceptance checks. Begin with [Raspberry Pi OS preparation](1_RPI_START_HERE.md). Keep the accepted working SD card and evidence physically separate. Do not run these phases on a production kiosk.
 
 **Qualification status:** v023 fresh-card acceptance and the nine-day runtime soak passed with qualifications. v024 integrated the manually verified XDG cleanup fix; the targeted v024 fresh-card verification has not been reported here. v025 changes the installation workflow (D01/D05) and documentation (D02–D04); runtime defaults are preserved. Local fixture results are not physical v025 qualification. Review OpenKiosk 115.20.0 lifecycle/security before public deployment. No release tag is authorized by this guide.
 
@@ -20,8 +20,9 @@ Use this guide for fresh-card installation and troubleshooting. The [quick-start
 | SHINY-CHECK | [4 — Manual Shiny and Firefox verification](#phase-shiny-check) |
 | ACTIVATE | [5 — System activation](#phase-activate) |
 | DESKTOP | [6 — Desktop and OpenKiosk configuration](#phase-desktop) |
-| FINAL-REBOOT | [7.1 — First automatic kiosk startup](#phase-final-reboot) |
+| FINAL-REBOOT | [7.1 — First windowed kiosk startup](#phase-final-reboot) |
 | PROFILE-PATCH | [7.2 — OpenKiosk status-panel patch](#phase-profile-patch) |
+| FULLSCREEN-REBOOT | [7.2.1 — Verify public startup](#phase-fullscreen-reboot) |
 | ACCEPTANCE | [7.3 — Final installation checks](#phase-acceptance) |
 
 [Troubleshooting and wrapper recovery](#trouble-wrapper) · [Maintenance](#maintenance) · [Qualification records](#qualification-records)
@@ -275,7 +276,7 @@ OpenKiosk is **not run for initial setup** during this installation; its 24 pref
 // *IMPORTANT* DO NOT REMOVE THIS LINE
 ```
 
-The preferences include homepage `localhost:8081`, `firstTimeRun=false`, homepage override suppression, fullscreen, no tabs, the navigation/settings keyboard shortcuts, password-protected quit, and the five-minute inactivity reset with ten-second countdown. The existing OpenKiosk administrative password is preserved (the factory default is `admin` if unchanged). The installer is responsible for changing the factory default password before deployment. Use a different password from the Debian kiosk account password; no password change is automated by this script.
+The preferences include homepage `localhost:8081`, `firstTimeRun=false`, homepage override suppression, the staged windowed/fullscreen setting, no tabs, the navigation/settings keyboard shortcuts, password-protected quit, and the five-minute inactivity reset with ten-second countdown. The existing OpenKiosk administrative password is preserved (the factory default is `admin` if unchanged). The installer is responsible for changing the factory default password before deployment. Use a different password from the Debian kiosk account password; no password change is automated by this script.
 
 The desktop installer also applies v003 keyboard and Wi-Fi security and installs Wi-Fi recovery (Section 6.1) before the final reboot. Preserve SSH access and review its output.
 
@@ -299,7 +300,7 @@ On an installation connected by Wi-Fi, DESKTOP selects the active wlan0 profile 
 ## 7. Reboot and acceptance testing
 
 <a id="phase-final-reboot"></a>
-### 7.1 FINAL-REBOOT — First automatic kiosk startup
+### 7.1 FINAL-REBOOT — First windowed kiosk startup
 
 After DESKTOP completes successfully and the wrapper stops, reboot as `admin`:
 
@@ -307,9 +308,9 @@ After DESKTOP completes successfully and the wrapper stops, reboot as `admin`:
 sudo reboot
 ```
 
-The Pi should automatically log into Labwc as the configured kiosk account; OpenKiosk should launch full-screen and show the selected kiosk at port 8081 **without a first-run wizard**. Expect a black background followed by the Loading splash artwork and OpenKiosk, without exposing the Debian desktop.
+The Pi should automatically log into Labwc as the configured kiosk account. OpenKiosk starts in a window and loads the selected kiosk at port 8081 without a first-run wizard. This is intentional. The desktop panel stays accessible so you can open a terminal, set the OpenKiosk password and patch the browser using only the Pi. Splash and fullscreen startup are tested on the next reboot.
 
-From a separate `admin` SSH connection, verify:
+From a terminal on the Pi, or an SSH session if available, verify:
 
 ```bash
 systemctl is-enabled motus-shiny.service
@@ -321,9 +322,7 @@ sudo lightdm --show-config 2>&1 | \
   sed -nE 's/^[[:space:]]*[A-Z][[:space:]]+(autologin-user|autologin-session|autologin-user-timeout)=(.*)$/\1=\2/p'
 ```
 
-Confirm SSH access and verify both Firefox shortcuts via authorized desktop access; Firefox must not start automatically. Confirm visually that navigation shortcuts, password-protected exit, inactive-session reset (5 minutes) and the 10-second warning behave as intended. `Shift+F9` may be used for exit in the tested configuration. Any remaining browser warnings should be interpreted in light of actual kiosk behavior.
-
-From either account, run motus-install --resume. The wrapper checks a changed boot ID, service/desktop prerequisites and that OpenKiosk runs as the configured account. Confirm the observed startup and authorized access. It stops before PROFILE-PATCH.
+If a second computer is available, verify SSH. Otherwise record remote access as untested. Confirm windowed startup and that you can open a terminal from the desktop panel, then run `motus-install --resume`. The wrapper verifies the new boot and service configuration and records your visual confirmation.
 
 <a id="phase-profile-patch"></a>
 ### 7.2 PROFILE-PATCH — OpenKiosk status-panel patch
@@ -337,7 +336,12 @@ bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh
 
 The patch discovers registered OpenKiosk profiles under the account's home, refuses unsafe paths and live browser processes, backs up existing files, hides the status panel via managed CSS, and enables legacy profile stylesheets. Restart OpenKiosk and verify the URL overlay is gone. No explicit profile arguments are needed. Do not patch Firefox profiles.
 
-Change the separate OpenKiosk factory administrative password before public deployment; keep credentials out of logs. Use the authenticated exit and relaunch procedure. From either account resume the wrapper after visually verifying the overlay is hidden. The wrapper calls the same patch script with --verify as the kiosk account; this is a read-only check of managed CSS and user.js. Do not confuse file verification with visual acceptance.
+Set the separate OpenKiosk administrative password with **Shift+F1** before exiting to patch. Keep that password available for the final fullscreen check. After the patch, relaunch OpenKiosk from the desktop or run `/bin/OpenKiosk` in a second graphical terminal. Verify the overlay is gone, then run `motus-install --resume` from either account. The installer verifies the profile files and enables fullscreen for the next boot.
+
+<a id="phase-fullscreen-reboot"></a>
+#### 7.2.1 FULLSCREEN-REBOOT — Verify public startup
+
+Run `sudo reboot` to load the fullscreen configuration. Watch for the Loading splash followed by the fullscreen kiosk without a desktop flash. Confirm the kiosk loads and responds to touch. Use **Shift+F9** and the OpenKiosk password to exit to the desktop. Open a terminal and run `motus-install --resume` to confirm the test and proceed to acceptance. The browser can stay closed while you answer the installer prompts. Relaunch from a graphical terminal with `/usr/local/lib/motus-kiosk/Rpi5-LabwcAutostart.sh` or reboot when you are ready to return to public kiosk operation.
 
 <a id="phase-acceptance"></a>
 ### 7.3 ACCEPTANCE — Final installation checks
@@ -352,7 +356,7 @@ Complete these checks on the experimental card. Enter Yes at the wrapper's final
 | Desktop / maintenance | Firefox and RStudio on both accounts, Stop/Restart Server launchers, authorized browser exit and SSH, appropriate local controls. Test default language/opening page/receiver reset. |
 | Persistent XDG | Both accounts still lack Music, Templates, Pictures, Videos and Public after first graphical login and reboot; retained Desktop, Documents, Downloads and Projects. Review ownership and XDG assignments without deleting other files. |
 | Network | Intended profile and internet access, correct Wi-Fi power save/recovery or timer disabled for Ethernet-only; do not cut the sole SSH link. Test hostname after reboot. Record SSID relocation and Ethernet-only verification independently. |
-| Security | Authorized controls only; locked ventilated enclosure and touchscreen-only public access; independent OpenKiosk password changed; verify keyboard/gesture restrictions and SSH recovery. |
+| Security | Authorized controls only; locked ventilated enclosure and touchscreen-only public access; independent OpenKiosk password changed; verify keyboard/gesture restrictions. Record SSH recovery as untested when no SSH client is available. |
 | Storage / diagnostics | Expected journal limits, disk usage, no unexpected failed units, retain logs and recorded package versions. |
 
 Run these additional checks as admin (use actual kiosk user resolved from configuration):
@@ -398,7 +402,9 @@ Expect “Installation checklist complete. Optional cleanup is in Master Install
 <a id="post-install-cleanup"></a>
 ### 7.4 Optional post-installation cleanup
 
-Once `motus-install --status` reports DONE and COMPLETE, sign in as `admin` and inspect the bootstrap checkout with:
+After final acceptance is recorded, the installer offers to move the **admin** sparse checkout to Trash. Answer Yes to proceed or press Enter to keep it. This works from either maintenance account. The installer skips cleanup if the checkout is missing, contains local work or ignored files, or cannot be moved to Trash. Acceptance stays complete either way.
+
+If you skipped the prompt, sign in as `admin` and inspect the bootstrap checkout with:
 
 ~~~bash
 git -C "$HOME/Projects/MOTUS_KIOSK_V7" status --short

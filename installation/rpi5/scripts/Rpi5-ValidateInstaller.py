@@ -51,9 +51,14 @@ for phase in ('ACTIVATE','DESKTOP'):
 assert s['phase']=='FINAL-REBOOT'
 reject(step,copy.deepcopy(s),'advance',boot2)
 step(s,'advance',boot3)
-for phase in ('PROFILE-PATCH','ACCEPTANCE'):
-    assert s['phase']==phase
-    step(s,'advance',boot3)
+assert s['phase']=='PROFILE-PATCH'
+step(s,'advance',boot3)
+assert s['phase']=='FULLSCREEN-REBOOT'
+reject(step,copy.deepcopy(s),'advance',boot3)
+boot4='44444444-4444-4444-4444-444444444444'
+step(s,'advance',boot4)
+assert s['phase']=='ACCEPTANCE'
+step(s,'advance',boot4)
 assert s['phase']=='DONE' and s['status']=='COMPLETE'
 validate(s,rev,machine)
 reject(step,copy.deepcopy(s),'begin',boot3)

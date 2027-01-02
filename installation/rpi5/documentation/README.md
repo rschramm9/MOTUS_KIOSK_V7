@@ -4,8 +4,8 @@
 
 ## Installation documentation
 
-1. [Raspberry Pi OS preparation](3_SETUP_FOR_RPI5.md) — Raspberry Pi Imager, admin, network and SSH.
-2. [Installation quick-start](4_INSTALLATION_RPI.md) — primary installation sequence; use the wrapper and deliberate checkpoints.
+1. [Raspberry Pi OS preparation](1_RPI_START_HERE.md) — Raspberry Pi Imager, admin, network and SSH.
+2. [Installation quick-start](2_INSTALLATION_QUICKSTART_RPI.md) — primary installation sequence; use the wrapper and deliberate checkpoints.
 3. [Master installation guide v039 (Markdown)](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) or [Word](MOTUS_KIOSK_RPi5_Installation_Guide_v039.docx) — detailed checks and troubleshooting.
 
 The Raspberry Pi guides are included in the admin sparse checkout under installation/rpi5/documentation/. The wrapper prints stable phase labels, matching master section titles and troubleshooting references.

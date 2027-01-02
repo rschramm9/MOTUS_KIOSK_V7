@@ -202,3 +202,22 @@ motus_verify_credentials(){
     [[ $status == P ]] || { motus_error 'Kiosk password is not established/unlocked.'; return 1; }
     id -nG "$KIOSK_USER" | tr ' ' '\n' | grep -qx sudo || { motus_error 'Kiosk sudo membership missing.'; return 1; }
 }
+
+
+# Render the same approved preferences in either display mode.
+motus_windowed_openkiosk_config(){
+    sed 's/^lockPref("openkiosk.fullscreen.enabled", true);$/lockPref("openkiosk.fullscreen.enabled", false);/' "$1"
+}
+
+motus_install_openkiosk_config() (
+    local source=$1 mode=$2 dest=/usr/lib/OpenKiosk/openkiosk.cfg
+    local stage
+    stage=$(sudo mktemp /usr/lib/OpenKiosk/.motus-config.XXXXXXXX) || return 1
+    trap 'sudo rm -f -- "$stage"' EXIT
+    if [[ $mode == windowed ]]; then
+        motus_windowed_openkiosk_config "$source" | sudo tee "$stage" >/dev/null || return 1
+    else
+        sudo cp -- "$source" "$stage" || return 1
+    fi
+    sudo chmod 0644 "$stage" && sudo mv -T -- "$stage" "$dest"
+)

@@ -1,6 +1,6 @@
 # RPi5 -  START_HERE
 
-Complete this once on a new SD card, before running any MOTUS_KIOSK_V7 scripts. See the [installation quick-start](4_INSTALLATION_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
+Complete this once on a new SD card, before running any MOTUS_KIOSK_V7 scripts. See the [installation quick-start](2_INSTALLATION_QUICKSTART_RPI.md) after finishing. Preserve the accepted working SD; the next-generation installer is not an upgrade tool.
 
 ## 1. Prepare the hardware and image an SD card
 
@@ -65,7 +65,7 @@ echo "$XDG_CURRENT_DESKTOP"
 
 Expect Wayland and the Raspberry Pi Labwc desktop; an SSH terminal may report tty instead. Do not change the session based on an SSH-only environment variable.
 
-From another computer's terminal window ( OSX = iTerm or Windows = cmd.exe), substitute the actual hostname:
+If a second computer is available, use its terminal window ( OSX = iTerm or Windows = cmd.exe), substitute the actual hostname:
 
 ~~~bash
 ssh admin@kiosk-rpi.local
@@ -73,7 +73,7 @@ ssh admin@kiosk-rpi.local
 
 If the hostname name is not advertised yet, use the actual IPv4 address you discovered from the "ip -4 -br address" command above,  (hostname recognition is verified during an upcoming step which should correct any missing recognition). 
 
-Confirm SSH and sudo work. If SSH reports a changed host key after reimaging a test card, independently verify the Pi identity before removing the specific obsolete known-host entry. Never ignore an unexplained host-key change.
+If no second computer is available, record SSH as untested and continue using the Pi desktop terminal. Confirm sudo works locally. If SSH reports a changed host key after reimaging a test card, independently verify the Pi identity before removing the specific obsolete known-host entry. Never ignore an unexplained host-key change.
 
 Test physical keyboard, touchscreen/mouse, display and internet access. Check the Pi's time.
 

@@ -39,8 +39,8 @@ echo 'Installing global OpenKiosk preferences...'
 if ! sudo test -e "$DEST.original"; then
     sudo cp -a -- "$DEST" "$DEST.original"
 fi
-sudo install -o root -g root -m 644 -- "$CFG" "$DEST"
-sudo cmp -- "$CFG" "$DEST"
+motus_install_openkiosk_config "$CFG" windowed
+motus_windowed_openkiosk_config "$CFG" | sudo cmp - "$DEST"
 
 # Set only the three active autologin options within [Seat:*].
 echo 'Configuring LightDM automatic login...'

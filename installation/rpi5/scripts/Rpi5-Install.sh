@@ -51,8 +51,9 @@ guide(){
       SHINY-CHECK) ref='4. SHINY-CHECK — Manual Shiny and Firefox verification (#phase-shiny-check)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny)';;
       ACTIVATE) ref='5. ACTIVATE — System activation (#phase-activate)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny); A4. LightDM still logs into admin or verification fails (#trouble-lightdm); A6. OpenKiosk package reports GNOME warnings (#trouble-gnome)';;
       DESKTOP) ref='6. DESKTOP — Desktop and OpenKiosk configuration (#phase-desktop); 6.1 Wi-Fi recovery (#wifi-install)'; trouble='A4. LightDM still logs into admin or verification fails (#trouble-lightdm); A5. OpenKiosk still shows first-time setup (#trouble-browser)';;
-      FINAL-REBOOT) ref='7.1 FINAL-REBOOT — First automatic kiosk startup (#phase-final-reboot)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny); A5. OpenKiosk still shows first-time setup (#trouble-browser)';;
+      FINAL-REBOOT) ref='7.1 FINAL-REBOOT — First windowed kiosk startup (#phase-final-reboot)'; trouble='A3. Shiny not HTTP-ready (#trouble-shiny); A5. OpenKiosk still shows first-time setup (#trouble-browser)';;
       PROFILE-PATCH) ref='7.2 PROFILE-PATCH — OpenKiosk status-panel patch (#phase-profile-patch)'; trouble='7.2 PROFILE-PATCH — OpenKiosk status-panel patch (#phase-profile-patch)';;
+      FULLSCREEN-REBOOT) ref='7.2.1 FULLSCREEN-REBOOT — Verify public startup (#phase-fullscreen-reboot)'; trouble='A5. OpenKiosk still shows first-time setup (#trouble-browser)';;
       ACCEPTANCE) ref='7.3 ACCEPTANCE — Final installation checks (#phase-acceptance)'; trouble='A7. Wrapper recovery (#trouble-wrapper)';;
       DONE) ref='7.3 ACCEPTANCE — Final installation checks (#phase-acceptance)'; trouble='8. Maintenance and configuration (#maintenance)';;
       *) die 'Unknown phase reference.';;
@@ -119,13 +120,22 @@ verify_activate(){
     [[ $http == 200 ]] &&
     motus_verify_lightdm "$KIOSK_USER"
 }
+verify_openkiosk_config(){
+    local config="$DIR/../resources/Rpi5-OpenKiosk.cfg"
+    if [[ $1 == windowed ]]; then
+        motus_windowed_openkiosk_config "$config" | sudo cmp -s - /usr/lib/OpenKiosk/openkiosk.cfg
+    else
+        sudo cmp -s "$config" /usr/lib/OpenKiosk/openkiosk.cfg
+    fi
+}
 verify_desktop(){
     verify_activate &&
-    sudo cmp -s "$DIR/../resources/Rpi5-OpenKiosk.cfg" /usr/lib/OpenKiosk/openkiosk.cfg &&
+    verify_openkiosk_config "${1:-fullscreen}" &&
     sudo cmp -s "$DIR/Rpi5-KioskAutostart.sh" /usr/local/lib/motus-kiosk/Rpi5-KioskAutostart.sh &&
     sudo test -f /etc/motus-kiosk/startup.conf &&
     sudo grep -q 'BEGIN MOTUS v020 desktop suppression' /etc/xdg/labwc/autostart
 }
+verify_windowed_desktop(){ verify_desktop windowed; }
 verify_xdg(){
     local account home folder
     for account in admin "$KIOSK_USER"; do
@@ -143,6 +153,44 @@ verify_xdg(){
         done
     done
 }
+offer_bootstrap_cleanup(){
+    local admin_home checkout
+    admin_home=$(getent passwd admin | cut -d: -f6) || return 0
+    [[ $admin_home == /* && $admin_home != / ]] || return 0
+    checkout=$admin_home/Projects/MOTUS_KIOSK_V7
+    sudo -H -u admin test -d "$checkout" || return 0
+
+    printf '\nOptional cleanup: %s\n' "$checkout"
+    confirm 'Move the admin bootstrap checkout to Trash (default No)?' || return 0
+    if ! sudo -H -u admin bash -s -- "$checkout" <<'CLEANUP'
+set -euo pipefail
+checkout=$1
+skip(){ printf 'Cleanup skipped: %s\n' "$*"; exit 1; }
+cd -- "$HOME"
+[[ "$checkout" == "$HOME/Projects/MOTUS_KIOSK_V7" && -O "$checkout" &&
+   ! -L "$HOME/Projects" && ! -L "$checkout" &&
+   -d "$checkout/.git" && ! -L "$checkout/.git" ]] ||
+    skip 'the checkout path or ownership could not be confirmed.'
+[[ $(git -C "$checkout" rev-parse --show-toplevel) == "$checkout" &&
+   $(git -C "$checkout" config --bool --get core.sparseCheckout) == true &&
+   $(git -C "$checkout" sparse-checkout list) == installation/rpi5 &&
+   $(git -C "$checkout" remote get-url origin) == https://github.com/rschramm9/MOTUS_KIOSK_V7.git ]] ||
+    skip 'the directory does not match the expected sparse bootstrap checkout.'
+changes=$(git -C "$checkout" status --porcelain --untracked-files=all --ignored) ||
+    skip 'Git status could not be checked.'
+[[ -z $changes ]] || skip 'the checkout contains changes, untracked files or ignored files.'
+local_commits=$(git -C "$checkout" rev-list HEAD --all --not refs/remotes/origin/main) ||
+    skip 'commits could not be compared with the saved origin/main.'
+[[ -z $local_commits ]] || skip 'the checkout contains commits outside the saved origin/main.'
+command -v gio >/dev/null || skip 'gio Trash support is unavailable.'
+env -u XDG_DATA_HOME gio trash -- "$checkout" || skip 'the checkout could not be moved to Trash.'
+printf 'Moved to admin Trash: %s\n' "$checkout"
+CLEANUP
+    then
+        echo 'Installation is complete. See Master Installation Guide §7.4 for manual cleanup.'
+    fi
+}
+
 # A successful child exit alone is insufficient; validate phase postconditions.
 run_phase(){
     local check=$1 start_time rc
@@ -256,15 +304,14 @@ while :; do
         [[ $recorded_boot == "$(boot)" ]] || die 'Unexpected reboot after activation; inspect current graphical/service state before continuing.'
         echo 'Warning: fresh-card cleanup removes five unused home directories and contents for both accounts.'
         confirm 'Proceed with desktop configuration and directory cleanup?' || { resume_hint; exit 10; }
-        run_phase verify_desktop bash "$DIR/Rpi5-InstallDesktop.sh"
+        run_phase verify_windowed_desktop bash "$DIR/Rpi5-InstallDesktop.sh"
         echo 'Reboot deliberately: sudo reboot'
         resume_hint; exit 0;;
       FINAL-REBOOT)
-        heading 'Verify first automatic kiosk startup'
+        heading 'Verify first windowed kiosk startup'
         [[ $recorded_boot != "$(boot)" ]] || { echo 'Run sudo reboot first.'; wait_here; }
-        verify_desktop || die 'Post-reboot desktop or service verification failed.'
-        pgrep -u "$KIOSK_USER" -ix OpenKiosk >/dev/null || { echo 'OpenKiosk not running under kiosk account.'; wait_here; }
-        confirm 'Have you observed normal full-screen startup, splash, navigation and authorized SSH access?' || wait_here
+        verify_desktop windowed || die 'Post-reboot desktop or service verification failed.'
+        confirm 'Did OpenKiosk start in a window, load the kiosk, and leave the desktop panel accessible?' || wait_here
         state advance
         echo 'Use the authorized browser exit, change factory browser password before public deployment, and run the status-panel patch as the kiosk account.'
         printf '  cd ~/Projects/MOTUS_KIOSK_V7\n  bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh\n'
@@ -272,11 +319,20 @@ while :; do
         resume_hint; exit 0;;
       PROFILE-PATCH)
         heading 'OpenKiosk profile patch and relaunch'
-        verify_desktop || die 'Service or desktop prerequisite failed.'
+        if ! verify_desktop windowed && ! verify_desktop; then die 'Service or desktop prerequisite failed.'; fi
         confirm 'Did you run the patch as the configured kiosk account after authenticated exit, relaunch OpenKiosk and visually verify the overlay is hidden?' || wait_here
-        pgrep -u "$KIOSK_USER" -ix OpenKiosk >/dev/null || wait_here
         # This non-privileged verification uses the revision-checked kiosk checkout.
         sudo -H -u "$KIOSK_USER" bash "$APP_DIR/installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh" --verify || wait_here
+        motus_install_openkiosk_config "$DIR/../resources/Rpi5-OpenKiosk.cfg" fullscreen || die 'Could not install fullscreen preferences.'
+        verify_openkiosk_config fullscreen || die 'Fullscreen preferences verification failed.'
+        state advance
+        echo 'Fullscreen is now configured. Run sudo reboot, observe public startup, then exit OpenKiosk with Shift+F9 and run motus-install --resume.'
+        exit 0;;
+      FULLSCREEN-REBOOT)
+        heading 'Verify public fullscreen startup'
+        [[ $recorded_boot != "$(boot)" ]] || { echo 'Run sudo reboot first.'; wait_here; }
+        verify_desktop || die 'Fullscreen configuration or service verification failed.'
+        confirm 'Did you observe the startup splash, fullscreen kiosk without a desktop flash, and a successful authenticated exit?' || wait_here
         state advance;;
       ACCEPTANCE)
         heading 'Final installation checks'
@@ -285,6 +341,7 @@ while :; do
         confirm 'Have you completed the master guide acceptance checklist (both accounts, Firefox/RStudio, sudo, XDG, security, inactivity, network/watchdog and administrative recovery), and recorded any outstanding coverage?' || wait_here
         state advance
         echo 'Installation checklist complete. Optional cleanup is in Master Installation Guide §7.4.'
+        offer_bootstrap_cleanup
         exit 0;;
       *) die 'Unexpected phase.';;
     esac

@@ -51,6 +51,20 @@ if ! flock -n 9; then
     exit 0
 fi
 
+# The first installation boot must expose the panel even if Shiny is unavailable.
+setup_mode=false
+if grep -Fxq 'lockPref("openkiosk.fullscreen.enabled", false);' /usr/lib/OpenKiosk/openkiosk.cfg; then
+    setup_mode=true
+fi
+
+start_desktop() {
+    /usr/bin/lwrespawn /usr/bin/pcmanfm-pi 9>&- &
+    /usr/bin/lwrespawn /usr/bin/wf-panel-pi 9>&- &
+}
+if [[ $setup_mode == true ]]; then
+    start_desktop
+fi
+
 browser_pid=
 splash_pid=
 current_splash=
@@ -87,6 +101,7 @@ trap cleanup EXIT
 trap 'log "Supervisor shutdown requested"; exit 0' TERM INT HUP
 
 show_splash() {
+    [[ $setup_mode == false ]] || return 0
     local image="$1" old new
     if [[ "$image" == "$current_splash" && -n "$splash_pid" ]] &&
        kill -0 "$splash_pid" 2>/dev/null; then
@@ -141,8 +156,7 @@ browser_exited() {
     if ((status == 0)); then
         log "Normal exit; restoring desktop"
         stop_splash
-        /usr/bin/lwrespawn /usr/bin/pcmanfm-pi 9>&- &
-        /usr/bin/lwrespawn /usr/bin/wf-panel-pi 9>&- &
+        [[ $setup_mode == true ]] || start_desktop
         exit 0
     fi
     log "Abnormal exit; initiating browser recovery"

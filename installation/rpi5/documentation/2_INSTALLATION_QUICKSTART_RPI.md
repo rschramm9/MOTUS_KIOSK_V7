@@ -6,12 +6,12 @@
 
 Complete all steps of 1_RPI_START_HERE.md before proceeding.
 
-Have the [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) available on your workstation. Each phase below matches the guide pointer displayed by the installer. If a script reports a failure, stop and read its reference; do not blindly rerun.
+Have the [master installation guide v039](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md) available on the Pi or another device. Each phase below matches the guide pointer displayed by the installer. If a script reports a failure, stop and read its reference; do not blindly rerun.
 
 ## A. Prepare and bootstrap
 
 1. Complete 1_RPI_START_HERE.md
-2.  Log in as admin and verify SSH and local desktop.
+2.  Log in as admin and verify the local desktop and test SSH if a second computer is available.
 3. On the Pi as admin, download, inspect, then run the trusted bootstrap as shown below. If curl is absent, install it as described in [§2.1 BOOTSTRAP](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-bootstrap). of the master_installation_ guide
 
 ~~~bash
@@ -93,34 +93,28 @@ motus-install --resume
 
 Confirm the manual test. Approve activation. Expect active Shiny, HTTP readiness and verified LightDM autologin. Approve desktop setup only after preserving any needed files: Music, Templates, Pictures, Videos and Public (including contents) are removed from both accounts on a fresh card. **Do not reboot between activation and desktop configuration.** See [§5 ACTIVATE](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-activate) and [§6 DESKTOP](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-desktop).
 
-After DESKTOP succeeds, reboot:
-
-~~~bash
-sudo reboot
-~~~
+After DESKTOP succeeds, run `sudo reboot`. OpenKiosk starts **windowed on purpose**. The desktop panel stays available so you can open a terminal and finish setup on the Pi itself.
 
 ## F. Resume — FINAL-REBOOT, PROFILE-PATCH
 
-Expect automatic login, splash and correct full-screen OpenKiosk without a first-run wizard. From an SSH terminal as either maintenance account:
-
-~~~bash
-motus-install --resume
-~~~
-
-Confirm first startup checks only after observing them. See [§7.1 FINAL-REBOOT](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-final-reboot).
-
-At the Pi, exit OpenKiosk through authorized controls. Change the separate factory OpenKiosk administrative password before public deployment; do not reuse the Linux password. From a terminal as the configured **kiosk account**, not admin/root:
+1. In the kiosk desktop session, verify that OpenKiosk starts automatically in a window and loads the kiosk. Open a terminal from the panel and run `motus-install --resume`. See [§7.1 FINAL-REBOOT](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-final-reboot).
+2. Change the OpenKiosk administrative password using **Shift+F1**, then use **Shift+F9** and the password to exit OpenKiosk. Keep that password available for the final verification.
+3. Run the patch from the kiosk account's terminal. See [§7.2 PROFILE-PATCH](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-profile-patch).
 
 ~~~bash
 cd "$HOME/Projects/MOTUS_KIOSK_V7"
 bash installation/rpi5/scripts/Rpi5-PatchOpenKioskStatusPanel.sh
 ~~~
 
-Relaunch OpenKiosk and confirm the status overlay is hidden. See [§7.2 PROFILE-PATCH](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-profile-patch).
+Relaunch OpenKiosk from the desktop or by running `/bin/OpenKiosk` in a second graphical terminal. Verify that the status overlay is gone. Run `motus-install --resume` to confirm the patch and enable fullscreen for the next boot.
 
-## G. Resume — ACCEPTANCE
+## G. Reboot and verify — FULLSCREEN-REBOOT
 
-From either account, run the same resume command and confirm the profile and final checks. Complete the full [§7.3 ACCEPTANCE checklist](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance), including both accounts, persistent XDG directory cleanup, Firefox/RStudio, sudo, authorized access, security, inactivity, appropriate network/watchdog and kiosk UI. Record unresolved checks separately. Expect installation checklist complete, not automatic release approval.
+Run `sudo reboot`. Watch for the Loading splash and the fullscreen kiosk, with no desktop flash. Use **Shift+F9** and the OpenKiosk password to return to the desktop. Open a terminal and run `motus-install --resume`. See [§7.2.1 FULLSCREEN-REBOOT](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-fullscreen-reboot).
+
+## H. Resume — ACCEPTANCE
+
+From either account, run the same resume command and confirm the profile and final checks. Complete the full [§7.3 ACCEPTANCE checklist](MOTUS_KIOSK_RPi5_Installation_Guide_v039.md#phase-acceptance), including both accounts, persistent XDG directory cleanup, Firefox/RStudio, sudo, authorized access, security, inactivity, appropriate network/watchdog and kiosk UI. Record unresolved checks separately, including SSH if a second computer is unavailable. Expect installation checklist complete, not automatic release approval.
 
 To see recorded progress (not a live health audit):
 
